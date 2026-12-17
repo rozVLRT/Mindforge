@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mindforge — a CASPAM, BZU AI lab for CS 205</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef2f4;--ink:#14213d;--teal:#0b7a75;--hi:#ffd23f;--coral:#e4572e;--line:#c9d3d9;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+header{padding:2.2rem 1.2rem 1rem;max-width:1000px;margin:auto;position:relative}
+.hero{position:absolute;right:1.2rem;top:.6rem;width:34%;height:auto;border:0;background:none;pointer-events:none}
+#land{cursor:grab;width:100%}
+.td3{width:min(100%,520px);height:auto;cursor:grab}
+@media(max-width:760px){.hero{display:none}}
+h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1;margin:0 0 .6rem;font-weight:800;letter-spacing:-.03em}
+h1 mark{background:var(--hi);padding:0 .15em}
+header p{max-width:60ch;margin:0}
+nav{max-width:1000px;margin:1rem auto 0;padding:0 1.2rem;display:flex;flex-wrap:wrap;gap:.4rem}
+nav button{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--card);padding:.45rem .9rem;border-radius:6px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+main{max-width:1000px;margin:1rem auto 3rem;padding:0 1.2rem}
+section{display:none;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:1.2rem;box-shadow:6px 6px 0 var(--ink)}
+section.on{display:block}
+h2{margin:0 0 .3rem;font-size:1.5rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0}
+button,select{font:inherit;padding:.35rem .7rem;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+button.go{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600;cursor:pointer}
+button:not(.go){cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+canvas{max-width:100%;height:auto;border:2px solid var(--ink);border-radius:4px;background:#fff;touch-action:none}
+.stats{display:flex;gap:1.4rem;flex-wrap:wrap;margin:.6rem 0;font-variant-numeric:tabular-nums}
+.stats b{font-size:1.4rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:.6rem 0}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem;text-align:left}
+details{margin-top:1rem;border-left:5px solid var(--hi);padding-left:.8rem}
+summary{cursor:pointer;font-weight:600}
+.key span{display:inline-block;width:.9em;height:.9em;border:1px solid var(--ink);margin:0 .25em 0 .8em;vertical-align:-.1em}
+.facts label{display:inline-block;margin:.2rem .9rem .2rem 0}
+pre{background:var(--paper);padding:.7rem;border-radius:6px;white-space:pre-wrap;min-height:3rem}
+.ttt{display:grid;grid-template-columns:repeat(3,84px);gap:6px}
+.ttt button{height:84px;font-size:2.4rem;font-weight:800}
+.nnc{display:flex;gap:1.2rem;flex-wrap:wrap}.bar label{display:flex;gap:.4rem;align-items:center}
+input[type=text]{font:inherit;padding:.35rem .6rem;border:2px solid var(--ink);border-radius:6px;min-width:0;flex:1}
+.chat{max-height:260px;overflow:auto;background:var(--paper);padding:.7rem;border-radius:6px}.chat p{margin:.3rem 0}
+.row{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start}
+footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.fab-chat{position:fixed;right:20px;bottom:20px;z-index:1000;width:54px;height:54px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:4px 4px 0 var(--teal);padding:0;transition:transform .12s ease,background .12s ease}
+.fab-chat:hover{background:var(--teal);box-shadow:4px 4px 0 var(--ink);transform:translate(-1px,-1px)}
+.fab-chat svg{width:26px;height:26px;display:block}
+.chat-pop{position:fixed;right:20px;bottom:86px;z-index:1000;width:min(360px,calc(100vw - 32px));max-height:min(480px,calc(100vh - 110px));display:none;flex-direction:column;background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.chat-pop.on{display:flex}
+.chat-pop-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .8rem;background:var(--ink);color:#fff;font-weight:700}
+.chat-pop-head button{border:0;background:transparent;color:#fff;font:inherit;font-size:1.1rem;padding:0 .3rem;cursor:pointer;line-height:1}
+.chat-pop-body{flex:1;overflow:auto;background:var(--paper);padding:.7rem;min-height:180px;max-height:280px}
+.chat-pop-body p{margin:.35rem 0;font-size:.93rem}
+.chat-pop-meta{padding:.35rem .7rem;font-size:.8rem;background:#fff8dc;border-top:1px solid var(--line);display:none}
+.chat-pop-meta.on{display:block}
+.chat-pop-foot{display:flex;gap:.4rem;padding:.55rem;border-top:2px solid var(--ink);background:var(--card)}
+.chat-pop-foot input{flex:1;min-width:0}
+@media(max-width:480px){.fab-chat{right:14px;bottom:14px;width:50px;height:50px}.chat-pop{right:12px;bottom:74px;width:calc(100vw - 24px)}}
+</style>
+</head>
+<body>
+<header>
+<canvas id="hero" class="hero" width="360" height="220" aria-hidden="true"></canvas>
+<h1><mark>Mindforge</mark></h1>
+<p>A CASPAM project at Bahauddin Zakariya University, Multan. Eight working AI techniques you can run, watch and question. Every result comes with the numbers and the reasoning behind it. CS 205 Artificial Intelligence, BS AI Semester III.</p>
+</header>
+<nav role="tablist">
+<button role="tab" data-t="s1" aria-selected="true">Search visualizer</button>
+<button role="tab" data-t="s12" aria-selected="false">Campus route planner</button>
+<button role="tab" data-t="s2" aria-selected="false">Optimization lab</button>
+<button role="tab" data-t="s3" aria-selected="false">Expert system</button>
+<button role="tab" data-t="s4" aria-selected="false">Game-playing studio</button>
+<button role="tab" data-t="s5" aria-selected="false">Neural network</button>
+<button role="tab" data-t="s7" aria-selected="false">Math &amp; logic</button>
+<button role="tab" data-t="s8" aria-selected="false">Constraints</button>
+<button role="tab" data-t="s9" aria-selected="false">Chatbot</button>
+<button role="tab" data-t="s10" aria-selected="false">3D landscape</button>
+<button role="tab" data-t="s11" aria-selected="false">3D network studio</button>
+<button role="tab" data-t="s6" aria-selected="false">Rubric &amp; viva</button>
+</nav>
+<main>
+
+<section id="s1" class="on">
+<h2>Search visualizer</h2>
+<p>Paint walls and mud on the grid, then watch each algorithm find a path from the start to the goal. Entering mud costs 5, every other step costs 1.</p>
+<div class="bar">
+<select id="alg" aria-label="Algorithm"><option value="astar">A*</option><option value="ucs">Uniform-cost</option><option value="greedy">Greedy best-first</option><option value="bfs">Breadth-first</option><option value="dfs">Depth-first</option></select>
+<select id="brush" aria-label="Brush"><option value="1">Draw walls</option><option value="2">Draw mud</option><option value="0">Erase</option></select>
+<button class="go" id="run">Run</button><button id="clr">Clear grid</button><button id="rnd">Random terrain</button>
+<label>Speed <input type="range" id="spd" min="1" max="30" value="8"></label>
+</div>
+<canvas id="sc" width="672" height="336" aria-label="Search grid"></canvas>
+<div class="key"><span style="background:#2e7d32"></span>start<span style="background:var(--coral)"></span>goal<span style="background:#ffe58a"></span>frontier<span style="background:#a6dcd8"></span>explored<span style="background:var(--ink)"></span>wall<span style="background:#b08968"></span>mud<span style="background:var(--teal)"></span>path</div>
+<div class="stats"><div>Nodes expanded<br><b id="st1">–</b></div><div>Path cost<br><b id="st2">–</b></div><div>Path length<br><b id="st3">–</b></div></div>
+<h3>Why this node?</h3><pre id="whyN">Press Run. Each step explains why that cell was chosen.</pre>
+<div class="bar"><button class="go" id="cmp">Compare all on this grid</button><button class="go" id="bench">Benchmark 50 random grids</button></div>
+<div id="cmpOut"></div>
+<details><summary>How it works</summary>
+<p>All five algorithms share one loop: take a node from the frontier, mark it explored, add its unexplored neighbours. They differ only in which node they take next. BFS takes the oldest (queue), DFS the newest (stack), uniform-cost the lowest path cost g(n), greedy the lowest heuristic h(n), and A* the lowest f(n) = g(n) + h(n).</p>
+<p>The heuristic is Manhattan distance, h(n) = |r − r<sub>goal</sub>| + |c − c<sub>goal</sub>|. It never overestimates the true cost because every step costs at least 1, so A* returns an optimal path. BFS ignores mud, so on muddy grids its path is shorter in steps but often costlier. Greedy and DFS are fast but give no optimality guarantee, which the benchmark shows.</p></details>
+</section>
+
+<section id="s12">
+<h2>BZU campus route planner</h2>
+<p>Route-finding on a schematic map of Bahauddin Zakariya University. <b>Click any road</b> to close/reopen it, <b>click a landmark</b> to set the destination (<b>Shift+click</b> for start), and watch how each algorithm decides. <i>Positions and road lengths are approximate.</i></p>
+<div class="bar">
+<label>From <select id="ks"></select></label>
+<button id="kswap" title="Swap start and destination" aria-label="Swap start and destination">⇄</button>
+<label>To <select id="kg"></select></label>
+<select id="kalg" aria-label="Algorithm"><option value="astar">A*</option><option value="ucs">Uniform-cost</option><option value="greedy">Greedy best-first</option><option value="bfs">Breadth-first</option><option value="dfs">Depth-first</option></select>
+<select id="kmode" aria-label="Travel mode"><option value="80">Walk (80 m/min)</option><option value="240">Cycle (240 m/min)</option></select>
+</div>
+<div class="bar">
+<button class="go" id="krun">Find route</button>
+<button id="kcmp" class="go">Compare all</button>
+<button id="kopen">Reopen roads</button>
+<label>Delay <input type="range" id="kspd" min="0" max="800" step="50" value="400"></label>
+<label><input type="checkbox" id="kh" checked> Show h(n) line</label>
+</div>
+<canvas id="kmap" width="640" height="430" style="width:100%" aria-label="Campus map"></canvas>
+<div class="key"><span style="background:#2e7d32"></span>start<span style="background:var(--coral)"></span>goal<span style="background:#ffe58a"></span>frontier<span style="background:#a6dcd8"></span>explored<span style="background:var(--teal)"></span>route<span style="background:var(--coral);border-style:dashed"></span>closed road</div>
+<p id="kmsg"><b>Choose landmarks and press Find route.</b></p>
+<h3>Why this landmark?</h3>
+<pre id="kwhy">Press Find route to inspect g(n), h(n), and f(n) at each expansion.</pre>
+<div id="kout"></div>
+<details><summary>How it works</summary>
+<p>The campus is a weighted graph: landmarks are nodes and roads are edges. A road's length is its straight-line map distance times a winding factor of at least 1, so the straight-line distance between two landmarks never exceeds the real road distance. That makes the straight-line distance an <b>admissible heuristic</b> for A*, which therefore returns the shortest route. Toggle <b>Show h(n) line</b> to see that straight-line lower bound directly on the map.</p>
+<p><b>To correct the map:</b> edit the KN (landmarks and positions) and KR (roads and winding factors) lists in the source code.</p></details>
+</section>
+
+<section id="s2">
+<h2>Optimization lab: travelling salesman</h2>
+<p>Find a short tour through 25 random cities or a shuttle/dispatch route across the 12 BZU campus landmarks. Hill climbing only accepts improvements and gets stuck. Simulated annealing sometimes accepts worse tours, which lets it escape.</p>
+<div class="bar">
+<select id="tcity" aria-label="Cities"><option value="rand">25 random cities</option><option value="camp">BZU campus landmarks</option></select>
+<select id="mode" aria-label="Method"><option value="sa">Simulated annealing</option><option value="hc">Hill climbing</option></select>
+<button class="go" id="tgo">Start</button><button id="tpause">Pause</button><button id="tnew">New cities</button>
+</div>
+<div class="row"><canvas id="tsp" width="480" height="320" aria-label="Tour map"></canvas><canvas id="fit" width="360" height="320" aria-label="Tour length over time"></canvas></div>
+<div class="stats"><div>Current length<br><b id="o1">–</b></div><div>Best length<br><b id="o2">–</b></div><div>Temperature<br><b id="o3">–</b></div></div>
+<details><summary>How it works</summary>
+<p>A tour is a permutation of the cities. A move reverses a segment of the tour (2-opt). With change in length Δ = new − old, a better tour (Δ &lt; 0) is always accepted. A worse tour is accepted with probability e<sup>−Δ/T</sup>. The temperature T falls by a factor of 0.9998 each step, so early on the search wanders and later it behaves like hill climbing. Hill climbing is the case T = 0. In the chart, the blue line is the current tour and the coral line is the best tour found.</p></details>
+</section>
+
+<section id="s3">
+<h2>Rule-based expert system</h2>
+<p>Tick what you know about your problem. The engine applies if-then rules by forward chaining until nothing new can be derived, then explains each recommendation.</p>
+<div class="facts" id="facts"></div>
+<div class="bar"><button class="go" id="infer">Infer</button><button id="reset3">Clear facts</button></div>
+<h3>Rule firing trace</h3><pre id="trace">Tick some facts and press Infer.</pre>
+<h3>Recommendations and why</h3><pre id="why"></pre>
+<details><summary>How it works</summary>
+<p>The knowledge base is a set of rules A ∧ B ⇒ C and a working memory of known facts. Forward chaining repeats: find a rule whose conditions are all in memory and whose conclusion is new, fire it, add the conclusion. It stops at a fixpoint. Each derived fact records the rule that produced it, so "why" is answered by walking back through those records until it reaches facts you gave. This is the same backward trace a classic expert system uses to justify its advice.</p></details>
+</section>
+
+<section id="s4">
+<h2>Game-playing studio: tic-tac-toe</h2>
+<p>You are X. The AI plays O using minimax. Each AI move is searched twice, with and without alpha-beta pruning, so you can see how many positions pruning avoids.</p>
+<div class="row">
+<div><div class="ttt" id="board"></div><div class="bar"><button id="newg">New game</button><button id="aifirst">Let AI start</button></div></div>
+<div style="flex:1;min-width:240px"><p id="gmsg"><b>Your move.</b></p>
+<table><tr><th>Search</th><th>Positions visited</th></tr><tr><td>Minimax</td><td id="g1">–</td></tr><tr><td>Minimax + alpha-beta</td><td id="g2">–</td></tr><tr><td>Saved by pruning</td><td id="g3">–</td></tr></table></div>
+</div>
+<details><summary>How it works</summary>
+<p>Minimax assumes both players play perfectly. A finished game scores +(10 − depth) if O wins, −(10 − depth) if X wins and 0 for a draw, so faster wins score higher. O picks the child with the maximum score and X the minimum. Alpha-beta keeps two bounds: α, the best score O is already guaranteed, and β, the best X is guaranteed. When β ≤ α the remaining siblings cannot change the result, so they are skipped. The chosen move is the same, but far fewer positions are visited.</p></details>
+</section>
+
+<section id="s5">
+<h2>Neural network playground</h2>
+<p>A small network (2 inputs, one hidden layer, 1 output) learns to separate blue points from coral points. The background shows what the network currently believes everywhere.</p>
+<div class="bar">
+<select id="ds" aria-label="Dataset"><option value="xor">XOR corners</option><option value="circle">Circle</option><option value="blob">Two clusters</option></select>
+<label>Hidden neurons <select id="hid"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>Learning rate <select id="lr"><option>0.1</option><option selected>0.5</option><option>2</option></select></label>
+<button class="go" id="ngo">Train</button><button id="npause">Pause</button><button id="nreset">Reset</button>
+</div>
+<div class="nnc"><canvas id="nn" width="300" height="300" aria-label="Decision boundary"></canvas><canvas id="nl" width="340" height="300" aria-label="Loss curve"></canvas></div>
+<div class="stats"><div>Epoch<br><b id="n1">0</b></div><div>Loss<br><b id="n2">–</b></div><div>Accuracy<br><b id="n3">–</b></div></div>
+<details><summary>How it works</summary>
+<p>Forward pass: each hidden neuron computes h<sub>i</sub> = tanh(w<sub>i1</sub>x + w<sub>i2</sub>y + b<sub>i</sub>), and the output is o = σ(Σ v<sub>i</sub>h<sub>i</sub> + c), where σ(z) = 1/(1 + e<sup>−z</sup>). Loss is binary cross-entropy, L = −[t·ln o + (1 − t)·ln(1 − o)]. Backpropagation applies the chain rule: the output error is δ = o − t, and each hidden error is δ·v<sub>i</sub>·(1 − h<sub>i</sub><sup>2</sup>). Weights move against the gradient by the learning rate. Try XOR with 1 hidden neuron: it cannot be separated by one line, so it fails. With 4 neurons it succeeds.</p></details>
+</section>
+
+<section id="s10">
+<h2>3D optimization landscape</h2>
+<p>The surface is a loss function: lower is better. Drag to rotate, scroll to zoom and click the surface to drop a ball there. Gradient descent rolls the ball downhill. Watch it get trapped in a dip that is not the lowest point, then turn on annealing noise.</p>
+<div class="bar">
+<label>Learning rate <select id="glr"><option>0.02</option><option selected>0.08</option><option>0.3</option></select></label>
+<label><input type="checkbox" id="gnoise"> Annealing noise</label>
+<button class="go" id="grun">Roll</button><button id="gpause">Pause</button><button id="grand">Random drop</button>
+</div>
+<canvas id="land" width="640" height="400" aria-label="3D loss surface"></canvas>
+<div class="stats"><div>x<br><b id="l1">–</b></div><div>z<br><b id="l2">–</b></div><div>Height (loss)<br><b id="l3">–</b></div><div>Steps<br><b id="l4">0</b></div><div>Lowest on map<br><b id="l5">–</b></div></div>
+<p id="lmsg"><b>Click the surface, then press Roll.</b></p>
+<details><summary>How it works</summary>
+<p>The height is f(x, z) = 0.12(x² + z²) + 0.7·sin(1.6x)·cos(1.6z): a bowl with ripples, so it has several dips. Gradient descent updates x ← x − η·∂f/∂x and z ← z − η·∂f/∂z, with the gradient estimated numerically as [f(x + ε) − f(x − ε)] / 2ε. It stops when the gradient is nearly zero, which can be a local minimum. Annealing noise adds a random kick that shrinks as the temperature falls, which lets the ball escape shallow dips. This is the same idea as simulated annealing and as training a neural network's loss.</p></details>
+</section>
+
+<section id="s11">
+<h2>3D neural network studio</h2>
+<p>Watch a 2-6-6-1 network learn in 3D. Left: the network itself, where each line is a weight (coral positive, blue negative, strong when saturated) and each node glows with its activation for the probe point. Right: the output surface over the input plane, with the data points floating above it. Drag either view to rotate and scroll to zoom.</p>
+<div class="bar">
+<select id="ds3" aria-label="Dataset"><option value="xor">XOR corners</option><option value="circle">Circle</option><option value="blob">Two clusters</option></select>
+<label>Learning rate <select id="lr3"><option>0.1</option><option selected>0.5</option><option>1</option></select></label>
+<button class="go" id="go3">Train</button><button id="pause3">Pause</button><button id="reset3b">Reset</button>
+</div>
+<div class="bar"><label>Probe x <input type="range" id="px" min="-1" max="1" step="0.05" value="0.5"></label><label>Probe y <input type="range" id="py" min="-1" max="1" step="0.05" value="-0.5"></label></div>
+<div class="row"><canvas id="net3" class="td3" width="520" height="340" aria-label="3D network"></canvas><canvas id="srf3" class="td3" width="520" height="340" aria-label="3D output surface"></canvas></div>
+<div class="stats"><div>Epoch<br><b id="e3">0</b></div><div>Loss<br><b id="lo3">–</b></div><div>Accuracy<br><b id="ac3">–</b></div><div>Output at probe<br><b id="pr3">–</b></div></div>
+<details><summary>How it works</summary>
+<p>Each layer computes a = tanh(Wa<sub>prev</sub> + b), and the output layer uses the sigmoid σ(z). The loss is cross-entropy, and backpropagation sends the error δ = o − t backwards: for a hidden layer, δ<sub>i</sub> = (Σ<sub>j</sub> δ<sub>j</sub>w<sub>ji</sub>)(1 − a<sub>i</sub><sup>2</sup>). Each weight then moves by −η·δ·a<sub>prev</sub>. The surface height on the right is the network's output probability at every point of the plane, so the model's decision boundary is where the surface crosses the middle height. Move the probe sliders to see how one input flows through the nodes on the left and lands as a point on the surface.</p></details>
+</section>
+
+<section id="s6">
+<h2>Rubric map and viva guide</h2>
+<table><tr><th>Criterion</th><th>Where it appears</th></tr>
+<tr><td>Course content, concepts</td><td>Five techniques with "How it works" notes</td></tr>
+<tr><td>Mathematical and logical foundations</td><td>f = g + h, e<sup>−Δ/T</sup>, α/β bounds, cross-entropy, chain rule</td></tr>
+<tr><td>Knowledge representation and reasoning</td><td>Expert system: rules, working memory, forward chaining, why-trees</td></tr>
+<tr><td>Search and optimization</td><td>Five search algorithms, simulated annealing, hill climbing</td></tr>
+<tr><td>Algorithm implementation</td><td>Every algorithm is hand-written in this file, with no AI libraries</td></tr>
+<tr><td>Interactive labs</td><td>Paint terrain, tune the cooling, pick facts, play the AI, train the network</td></tr>
+<tr><td>Visualization and animation</td><td>Frontier animation, tour and loss charts, decision boundary, 3D loss landscape</td></tr>
+<tr><td>Experimentation and evaluation</td><td>50-grid benchmark, pruning counts, hidden-neuron experiments</td></tr>
+<tr><td>Real-world applications</td><td>Campus route planner on a BZU map (search), campus tour (annealing), timetable-style colouring (CSP), spam filtering (Bayes)</td></tr>
+<tr><td>Design and user experience</td><td>One tabbed page, keyboard focus, mobile layout, plain-language labels</td></tr>
+<tr><td>Originality</td><td>Every result carries its own explanation: why-node, why-tree, minimax score, chatbot score table</td></tr>
+<tr><td>Documentation and viva</td><td>"How it works" notes on every lab and this viva guide</td></tr>
+</table>
+<h3>Likely viva questions</h3>
+<details><summary>Why does A* return an optimal path here?</summary><p>Manhattan distance never overestimates the remaining cost, because every step costs at least 1. An admissible heuristic makes A* optimal.</p></details>
+<details><summary>Why can BFS return a costlier path than uniform-cost?</summary><p>BFS minimises the number of steps and ignores step cost. When mud costs 5, a path with more steps can be cheaper.</p></details>
+<details><summary>Why does simulated annealing accept worse tours?</summary><p>It lets the search climb out of local optima. As T falls the acceptance probability e<sup>−Δ/T</sup> shrinks, so it settles down.</p></details>
+<details><summary>Does alpha-beta change the AI's move?</summary><p>No. It only skips branches that cannot affect the minimax value, so the move is identical and fewer positions are visited.</p></details>
+<details><summary>What is the difference between entailment and truth?</summary><p>A knowledge base entails a query if the query is true in every model where the whole knowledge base is true. The model checker enumerates all 2<sup>n</sup> rows to test this.</p></details>
+<details><summary>Why does forward checking help backtracking?</summary><p>After each assignment it removes that colour from the neighbours' options. If a neighbour has none left it backtracks immediately instead of discovering the failure later.</p></details>
+<details><summary>How does the chatbot decide its answer?</summary><p>It turns your message and each topic's keywords into word sets and scores them with cosine similarity, |A ∩ B| / √(|A|·|B|). The best score above 0.15 wins, and the score table is shown.</p></details>
+<details><summary>Why does XOR need a hidden layer?</summary><p>No single straight line separates XOR classes. The hidden layer builds new features that make them separable.</p></details>
+</section>
+
+<section id="s7">
+<h2>Math and logic lab</h2>
+<h3>Entailment by model checking</h3>
+<p>Write sentences with capital letters as symbols and the operators <b>!</b> (not), <b>&amp;</b>, <b>|</b>, <b>-&gt;</b>, <b>&lt;-&gt;</b>. Separate knowledge-base sentences with semicolons.</p>
+<div class="bar"><label>Preset <select id="kbpre" aria-label="Logic preset">
+<option value="default">Default (Modus Ponens)</option>
+<option value="attend">BZU Attendance &amp; Final Exam (A=75% att, E=eligible, G=graduate)</option>
+<option value="lib">BZU Library Access (C=ID card, M=member, L=library entry)</option>
+<option value="rain">Multan Monsoon Notice (R=rain, S=shuttle delay, D=class delay)</option>
+</select></label></div>
+<div class="bar"><label>Knowledge base <input type="text" id="kb" value="P -> Q; Q -> R; P"></label><label>Query <input type="text" id="qy" value="R"></label><button class="go" id="ent">Check entailment</button></div>
+<div id="entOut"></div>
+<h3>Bayes' rule: a spam filter</h3>
+<div class="bar"><label>P(spam) <input type="range" id="bp" min="1" max="99" value="30"></label><label>P(word | spam) <input type="range" id="bs" min="1" max="99" value="80"></label><label>P(word | not spam) <input type="range" id="bh" min="1" max="99" value="10"></label></div>
+<div id="bOut"></div>
+<details><summary>How it works</summary>
+<p>Entailment: KB ⊨ α when every truth assignment that makes all KB sentences true also makes α true. Implication is evaluated as A → B ≡ ¬A ∨ B. Bayes: P(spam | word) = P(word | spam)·P(spam) / [P(word | spam)·P(spam) + P(word | ham)·P(ham)]. The denominator is the total probability of seeing the word.</p></details>
+</section>
+
+<section id="s8">
+<h2>Constraint satisfaction: map &amp; exam scheduling</h2>
+<p id="cDesc">Colour the regions of Australia so that no neighbours share a colour. Switch to <b>BZU CS/AI Exam Timetable</b> to schedule courses into time slots with no student/room clashes.</p>
+<div class="bar">
+<label>Problem <select id="cmode" aria-label="CSP problem"><option value="aus">Australia map colouring</option><option value="bzu">BZU CS/AI exam timetable</option></select></label>
+<label><span id="ckLab">Colours</span> <select id="ck"><option>2</option><option selected>3</option><option>4</option></select></label>
+<button class="go" id="cplain">Plain backtracking</button>
+<button class="go" id="cfc">With forward checking</button>
+</div>
+<div class="row"><canvas id="cm" width="380" height="350" aria-label="Constraint graph"></canvas><div style="flex:1;min-width:240px"><div id="cOut"></div><pre id="cTr"></pre></div></div>
+<details><summary>How it works</summary>
+<p>A CSP has variables (regions or courses), domains (colours or exam slots) and constraints (neighbours or clashing courses must differ). Backtracking assigns one variable at a time and undoes the last choice when it hits a dead end. Forward checking also removes the chosen value from neighbours' domains, and backtracks at once if any domain becomes empty. In the BZU exam mode, <b>AI, MATH, and DSA</b> form a 3-course clash triangle, so 2 slots are impossible—just like WA, NT, and SA on the Australia map.</p></details>
+</section>
+
+<section id="s9">
+<h2>Chatbot with a visible technique</h2>
+<p>Ask about the topics in this lab, for example "how does A* choose?" or "what is alpha beta pruning?". The bot is not a language model. It matches keywords by cosine similarity and shows its scores for every reply.</p>
+<div class="chat" id="chat" aria-live="polite"><p><b>Bot:</b> Ask me about search, optimization, expert systems, games, neural networks, Bayes, constraints, CS 205, CASPAM or BZU.</p></div>
+<div class="bar"><input type="text" id="cin" placeholder="Type a question" aria-label="Your question"><button class="go" id="csend">Send</button></div>
+<h3>Reasoning trace</h3><div id="cbT">Send a message to see the intent scores.</div>
+<details><summary>How it works</summary>
+<p>Your message and each topic's keyword list become word sets A and B. The score is the cosine similarity of their binary vectors, |A ∩ B| / √(|A|·|B|). The highest-scoring topic is used if it reaches 0.15. Otherwise the bot says it does not know. This is intent classification in its simplest form.</p></details>
+</section>
+
+</main>
+<footer>Built for the CASPAM Website Competition. Every algorithm on this page runs in your browser.</footer>
+
+
+<button class="fab-chat" id="fabChat" aria-label="Open chatbot" aria-expanded="false" aria-controls="chatPop" title="Ask Mindforge bot">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    <circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"></circle>
+    <circle cx="12" cy="10" r="1" fill="currentColor" stroke="none"></circle>
+    <circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"></circle>
+  </svg>
+</button>
+<div class="chat-pop" id="chatPop" role="dialog" aria-label="Mindforge Chatbot">
+  <div class="chat-pop-head">
+    <span>Mindforge Bot</span>
+    <span style="display:flex;gap:.35rem;align-items:center">
+      <button id="chatFull" title="Open full Chatbot tab" aria-label="Open full Chatbot tab" style="font-size:.78rem;text-decoration:underline;font-weight:600">Full view</button>
+      <button id="chatClose" aria-label="Close chatbot">×</button>
+    </span>
+  </div>
+  <div class="chat-pop-body" id="pchat" aria-live="polite">
+    <p><b>Bot:</b> Ask me about search, optimization, expert systems, games, neural networks, Bayes, constraints, CS 205, CASPAM or BZU.</p>
+  </div>
+  <div class="chat-pop-meta" id="pmeta"></div>
+  <div class="chat-pop-foot">
+    <input type="text" id="pcin" placeholder="Ask a quick question…" aria-label="Ask the chatbot">
+    <button class="go" id="pcsend">Send</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+
+/* ---------- 1. Search ---------- */
+const R=14,C=28,S=24,cx=$('sc').getContext('2d');
+const start=[1,1],goal=[12,26];
+let grid,gen=null,timer=null,view=null;
+const blank=()=>Array.from({length:R},()=>Array(C).fill(0));
+grid=blank();
+function* search(alg){
+  const key=(r,c)=>r*C+c,h=(r,c)=>Math.abs(r-goal[0])+Math.abs(c-goal[1]);
+  const sk=key(...start),best={[sk]:0},par={},closed=new Set(),seen=new Set([sk]);
+  let open=[sk],exp=0;
+  const pri=k=>{const r=k/C|0,c=k%C,g=best[k];return alg==='ucs'?g:alg==='greedy'?h(r,c):g+h(r,c)};
+  while(open.length){
+    let i=0;
+    if(alg==='dfs')i=open.length-1;
+    else if(alg!=='bfs'){let m=1e9;open.forEach((k,j)=>{const p=pri(k);if(p<m){m=p;i=j}})}
+    const k=open.splice(i,1)[0];
+    if(closed.has(k))continue;
+    closed.add(k);exp++;
+    const r=k/C|0,c=k%C;
+    if(r===goal[0]&&c===goal[1]){const path=[];for(let x=k;x!==undefined;x=par[x])path.push(x);return{found:1,path,exp,cost:best[k],open,closed}}
+    const pv=alg==='bfs'?'oldest in the queue':alg==='dfs'?'newest on the stack':'lowest '+(alg==='ucs'?'g':alg==='greedy'?'h':'f = g + h')+' = '+pri(k);
+    yield{cur:k,open,closed,exp,why:`Expanded row ${r}, column ${c}: ${pv}. Frontier holds ${open.length} cells, ${closed.size} explored.`};
+    for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nc<0||nr>=R||nc>=C||grid[nr][nc]===1)continue;
+      const nk=key(nr,nc),ng=best[k]+(grid[nr][nc]===2?5:1);
+      if(alg==='bfs'||alg==='dfs'){if(seen.has(nk))continue;seen.add(nk)}
+      else if(closed.has(nk)||(best[nk]!==undefined&&best[nk]<=ng))continue;
+      best[nk]=ng;par[nk]=k;open.push(nk);
+    }
+  }
+  return{found:0,path:[],exp,cost:0,open,closed};
+}
+const solve=a=>{const it=search(a);let s;do{s=it.next()}while(!s.done);return s.value};
+function draw(st,path){
+  const P=new Set(path||[]);
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const k=r*C+c;let f='#fff';
+    if(grid[r][c]===1)f='#14213d';else if(grid[r][c]===2)f='#b08968';
+    if(st&&grid[r][c]!==1){if(st.closed.has(k))f=grid[r][c]===2?'#8fb9a0':'#a6dcd8';if(st.open.includes(k))f='#ffe58a'}
+    if(P.has(k))f='#0b7a75';
+    if(r===start[0]&&c===start[1])f='#2e7d32';
+    if(r===goal[0]&&c===goal[1])f='#e4572e';
+    cx.fillStyle=f;cx.fillRect(c*S,r*S,S,S);cx.strokeStyle='#d5dde2';cx.strokeRect(c*S,r*S,S,S);
+  }
+  if(st&&st.cur!==undefined&&!path){cx.strokeStyle='#e4572e';cx.lineWidth=3;cx.strokeRect((st.cur%C)*S+2,(st.cur/C|0)*S+2,S-4,S-4);cx.lineWidth=1}
+}
+function stats(e,c,l){$('st1').textContent=e;$('st2').textContent=c;$('st3').textContent=l}
+function tick(){
+  let s;
+  for(let i=0;i<+$('spd').value;i++){
+    s=gen.next();
+    if(s.done){clearInterval(timer);const v=s.value;draw(v,v.path);$('whyN').textContent=v.found?`Goal reached after ${v.exp} expansions. The path costs ${v.cost}. ${$('alg').value==='astar'||$('alg').value==='ucs'?'This algorithm guarantees the cheapest path.':'This algorithm does not guarantee the cheapest path.'}`:'The frontier emptied, so no path exists.';stats(v.exp,v.found?v.cost:'no path',v.found?v.path.length-1:'–');return}
+  }
+  draw(s.value);$('whyN').textContent=s.value.why;stats(s.value.exp,'…','…');
+}
+$('run').onclick=()=>{clearInterval(timer);gen=search($('alg').value);timer=setInterval(tick,40)};
+$('clr').onclick=()=>{clearInterval(timer);grid=blank();draw();stats('–','–','–')};
+function randomize(g,wall,mud){for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x=Math.random();g[r][c]=x<wall?1:x<wall+mud?2:0}g[start[0]][start[1]]=g[goal[0]][goal[1]]=0}
+$('rnd').onclick=()=>{clearInterval(timer);randomize(grid,.22,.12);draw();stats('–','–','–')};
+let painting=false;
+function paint(e){
+  const b=$('sc').getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*C),r=Math.floor((e.clientY-b.top)/b.height*R);
+  if(r<0||c<0||r>=R||c>=C||(r===start[0]&&c===start[1])||(r===goal[0]&&c===goal[1]))return;
+  grid[r][c]=+$('brush').value;draw();
+}
+$('sc').onpointerdown=e=>{painting=true;paint(e)};
+$('sc').onpointermove=e=>{if(painting)paint(e)};
+addEventListener('pointerup',()=>painting=false);
+const NAMES={astar:'A*',ucs:'Uniform-cost',greedy:'Greedy best-first',bfs:'Breadth-first',dfs:'Depth-first'};
+$('cmp').onclick=()=>{
+  clearInterval(timer);
+  let h='<table><tr><th>Algorithm</th><th>Nodes expanded</th><th>Path cost</th><th>Steps</th></tr>';
+  for(const a in NAMES){const v=solve(a);h+=`<tr><td>${NAMES[a]}</td><td>${v.exp}</td><td>${v.found?v.cost:'no path'}</td><td>${v.found?v.path.length-1:'–'}</td></tr>`}
+  $('cmpOut').innerHTML=h+'</table>';
+};
+$('bench').onclick=()=>{
+  const saved=grid,tot={};let n=0;
+  for(const a in NAMES)tot[a]={e:0,c:0,opt:0};
+  for(let t=0;t<50;t++){
+    grid=blank();randomize(grid,.2,.12);
+    const base=solve('ucs');if(!base.found)continue;
+    n++;
+    for(const a in NAMES){const v=solve(a);tot[a].e+=v.exp;tot[a].c+=v.cost;if(v.cost===base.cost)tot[a].opt++}
+  }
+  grid=saved;draw();
+  let h=`<p>Averages over ${n} random grids that had a solution (20% walls, 12% mud).</p><table><tr><th>Algorithm</th><th>Avg nodes expanded</th><th>Avg path cost</th><th>Optimal paths</th></tr>`;
+  for(const a in NAMES)h+=`<tr><td>${NAMES[a]}</td><td>${(tot[a].e/n).toFixed(1)}</td><td>${(tot[a].c/n).toFixed(1)}</td><td>${Math.round(tot[a].opt/n*100)}%</td></tr>`;
+  $('cmpOut').innerHTML=h+'</table>';
+};
+draw();
+
+/* ---------- 2. Optimization ---------- */
+const tc=$('tsp').getContext('2d'),fc=$('fit').getContext('2d');
+let N=25;
+let cities,tour,T,bestLen,hist,bestHist,tt=null;
+const dist=(a,b)=>Math.hypot(cities[a][0]-cities[b][0],cities[a][1]-cities[b][1]);
+const tlen=t=>t.reduce((s,a,i)=>s+dist(a,t[(i+1)%N]),0);
+function newCities(){
+  clearInterval(tt);
+  const camp=$('tcity').value==='camp';N=camp?KN.length:25;
+  cities=camp?KN.map(k=>[k[1]*.72+10,k[2]*.78+8]):Array.from({length:N},()=>[20+Math.random()*440,20+Math.random()*280]);
+  tour=[...Array(N).keys()].sort(()=>Math.random()-.5);
+  T=150;bestLen=tlen(tour);hist=[];bestHist=[];showT();
+}
+function showT(){
+  tc.clearRect(0,0,480,320);tc.strokeStyle='#14213d';tc.lineWidth=2;tc.beginPath();
+  tour.forEach((c,i)=>{const p=cities[c];i?tc.lineTo(p[0],p[1]):tc.moveTo(p[0],p[1])});
+  tc.closePath();tc.stroke();
+  const KSHORT=['MG','Adm','Lib','CAS','CC','JA','Phar','Cafe','BH','GH','TP','BG'];
+  const isCamp=$('tcity').value==='camp';
+  tc.fillStyle='#e4572e';tc.font='600 10px "Bricolage Grotesque",system-ui,sans-serif';tc.textAlign='left';tc.textBaseline='middle';
+  cities.forEach((p,i)=>{tc.beginPath();tc.arc(p[0],p[1],5,0,7);tc.fill();
+    if(isCamp){tc.fillStyle='#14213d';tc.fillText(KSHORT[i]||i,p[0]+7,p[1]);tc.fillStyle='#e4572e';}});
+  fc.clearRect(0,0,360,320);
+  if(hist.length>1){
+    const mx=Math.max(...hist),mn=Math.min(...bestHist)*.95,sx=340/Math.max(hist.length-1,300);
+    [[hist,'#3b6fd4'],[bestHist,'#e4572e']].forEach(([a,col])=>{
+      fc.strokeStyle=col;fc.lineWidth=2;fc.beginPath();
+      a.forEach((v,i)=>{const x=10+i*sx,y=300-(v-mn)/(mx-mn)*280;i?fc.lineTo(x,y):fc.moveTo(x,y)});fc.stroke();
+    });
+  }
+  $('o1').textContent=tlen(tour).toFixed(0);$('o2').textContent=bestLen.toFixed(0);
+  $('o3').textContent=$('mode').value==='sa'?T.toFixed(2):'0 (greedy)';
+}
+function anneal(){
+  const sa=$('mode').value==='sa';
+  for(let n=0;n<30;n++){
+    let i=1+Math.random()*(N-1)|0,j=1+Math.random()*(N-1)|0;if(i>j)[i,j]=[j,i];
+    const nt=tour.slice(0,i).concat(tour.slice(i,j+1).reverse(),tour.slice(j+1));
+    const d=tlen(nt)-tlen(tour);
+    if(d<0||(sa&&Math.random()<Math.exp(-d/T)))tour=nt;
+    const L=tlen(tour);if(L<bestLen)bestLen=L;
+    if(sa)T*=.9998;
+  }
+  hist.push(tlen(tour));bestHist.push(bestLen);showT();
+}
+$('tgo').onclick=()=>{clearInterval(tt);tt=setInterval(anneal,33)};
+$('tpause').onclick=()=>clearInterval(tt);
+$('tnew').onclick=newCities;
+$('mode').onchange=newCities;$('tcity').onchange=newCities;
+newCities();
+
+/* ---------- 3. Expert system ---------- */
+const FACTS={labeled:'I have labelled training data',cat:'The answer is a category',num:'The answer is a number',map:'I have a known map and need a route',heur:'I can estimate distance to the goal',noheur:'I cannot estimate distance to the goal',two:'Two players take turns',perfect:'Both players see the whole game',big:'The game tree is very large',small:'I have little data',bigdata:'I have lots of data',many:'There are huge numbers of possible solutions',local:'A simple search keeps getting stuck on poor answers'};
+const RULES=[
+ ['R1',['labeled','cat'],'task_classification'],['R2',['labeled','num'],'task_regression'],
+ ['R3',['map'],'task_pathfinding'],['R4',['task_pathfinding','heur'],'USE A* SEARCH'],
+ ['R5',['task_pathfinding','noheur'],'USE UNIFORM-COST SEARCH'],['R6',['two'],'task_game'],
+ ['R7',['task_game','perfect'],'use_minimax'],['R8',['use_minimax','big'],'USE MINIMAX WITH ALPHA-BETA PRUNING'],
+ ['R9',['task_classification','small'],'USE A DECISION TREE'],['R10',['task_classification','bigdata'],'USE A NEURAL NETWORK'],
+ ['R11',['task_regression'],'USE LINEAR REGRESSION'],['R12',['many'],'task_optimization'],
+ ['R13',['task_optimization','local'],'USE SIMULATED ANNEALING'],['R14',['use_minimax'],'USE MINIMAX']
+];
+$('facts').innerHTML=Object.entries(FACTS).map(([k,v])=>`<label><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+$('infer').onclick=()=>{
+  const mem=new Set([...document.querySelectorAll('#facts input:checked')].map(x=>x.value)),why={},lines=[];
+  mem.forEach(f=>why[f]=null);
+  let again=true;
+  while(again){again=false;for(const r of RULES){
+    if(!mem.has(r[2])&&r[1].every(c=>mem.has(c))){mem.add(r[2]);why[r[2]]=r;again=true;lines.push(`${r[0]}: ${r[1].join(' AND ')}  =>  ${r[2]}`)}
+  }}
+  $('trace').textContent=lines.length?lines.join('\n'):'No rule could fire. Tick more facts.';
+  const exp=(f,d)=>{const r=why[f];if(!r)return'  '.repeat(d)+`${FACTS[f]||f} (given)\n`;return'  '.repeat(d)+`${f} because ${r[0]}\n`+r[1].map(c=>exp(c,d+1)).join('')};
+  const out=[...mem].filter(f=>/^USE /.test(f)).map(f=>exp(f,0)).join('\n');
+  $('why').textContent=out||'No recommendation yet.';
+};
+$('reset3').onclick=()=>{document.querySelectorAll('#facts input').forEach(x=>x.checked=false);$('trace').textContent='Tick some facts and press Infer.';$('why').textContent=''};
+
+/* ---------- 4. Game ---------- */
+const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let B,over;
+const winner=b=>{for(const[a,c,d]of LN)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.includes('')?null:'draw'};
+function mm(b,p,al,be,prune,st,d){
+  st.n++;const w=winner(b);
+  if(w)return w==='O'?10-d:w==='X'?d-10:0;
+  let v=p==='O'?-99:99;
+  for(let i=0;i<9;i++)if(!b[i]){
+    b[i]=p;const s=mm(b,p==='O'?'X':'O',al,be,prune,st,d+1);b[i]='';
+    if(p==='O'){v=Math.max(v,s);al=Math.max(al,s)}else{v=Math.min(v,s);be=Math.min(be,s)}
+    if(prune&&be<=al)break;
+  }
+  return v;
+}
+function pick(prune,st){
+  let bm=-1,bv=-99;
+  for(let i=0;i<9;i++)if(!B[i]){B[i]='O';const v=mm(B,'X',prune?bv:-99,99,prune,st,1);B[i]='';if(v>bv){bv=v;bm=i}}
+  return[bm,bv];
+}
+function render(){
+  $('board').innerHTML='';
+  B.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','Cell '+(i+1)+(v?' '+v:' empty'));b.disabled=!!v||over;b.onclick=()=>human(i);$('board').appendChild(b)});
+}
+function finish(){
+  const w=winner(B);
+  if(w){over=true;$('gmsg').innerHTML='<b>'+(w==='draw'?'Draw. Perfect play from both sides.':w==='O'?'The AI wins.':'You win.')+'</b>'}
+  render();return!!w;
+}
+function ai(){
+  const a={n:0},b={n:0},[m,v]=pick(false,a);pick(true,b);
+  B[m]='O';
+  $('g1').textContent=a.n.toLocaleString();$('g2').textContent=b.n.toLocaleString();
+  $('g3').textContent=Math.round((1-b.n/a.n)*100)+'%';
+  if(!finish())$('gmsg').innerHTML=`<b>Your move.</b> The AI chose cell ${m+1} with minimax score ${v>0?'+':''}${v}${v>0?' (it can force a win)':v<0?' (it expects to lose)':' (it expects a draw)'}.`;
+}
+function human(i){if(B[i]||over)return;B[i]='X';if(!finish())ai()}
+function newGame(aiStarts){B=Array(9).fill('');over=false;$('gmsg').innerHTML='<b>Your move.</b>';['g1','g2','g3'].forEach(x=>$(x).textContent='–');render();if(aiStarts)ai()}
+$('newg').onclick=()=>newGame(false);$('aifirst').onclick=()=>newGame(true);
+newGame(false);
+/* ---------- 5. Neural network ---------- */
+const nc=$('nn').getContext('2d'),lc=$('nl').getContext('2d');
+let pts,W1,b1,W2,b2,nt=null,loss=[],ep=0;
+const rnd=()=>Math.random()*2-1;
+function data(){const k=$('ds').value,p=[];for(let i=0;i<100;i++){let x=rnd(),y=rnd(),l;
+  if(k==='xor')l=x*y>0?1:0;else if(k==='circle')l=x*x+y*y<.4?1:0;else{l=i%2;x=(l?.5:-.5)+rnd()*.35;y=(l?.5:-.5)+rnd()*.35}
+  p.push([x,y,l])}return p}
+function ninit(){clearInterval(nt);pts=data();const H=+$('hid').value;
+  W1=Array.from({length:H},()=>[rnd(),rnd()]);b1=Array(H).fill(0);W2=Array.from({length:H},rnd);b2=0;loss=[];ep=0;drawN()}
+function fwd(x,y){const h=W1.map((w,i)=>Math.tanh(w[0]*x+w[1]*y+b1[i]));const z=h.reduce((s,v,i)=>s+v*W2[i],b2);return[h,1/(1+Math.exp(-z))]}
+function train(){
+  const lr=+$('lr').value,H=W1.length,n=pts.length;
+  for(let e=0;e<10;e++){
+    const g1=W1.map(()=>[0,0]),gb=Array(H).fill(0),g2=Array(H).fill(0);let gc=0,L=0;
+    for(const[x,y,t]of pts){const[h,o]=fwd(x,y);L-=t*Math.log(o+1e-9)+(1-t)*Math.log(1-o+1e-9);const d=o-t;gc+=d;
+      for(let i=0;i<H;i++){g2[i]+=d*h[i];const dh=d*W2[i]*(1-h[i]*h[i]);g1[i][0]+=dh*x;g1[i][1]+=dh*y;gb[i]+=dh}}
+    for(let i=0;i<H;i++){W2[i]-=lr*g2[i]/n;W1[i][0]-=lr*g1[i][0]/n;W1[i][1]-=lr*g1[i][1]/n;b1[i]-=lr*gb[i]/n}
+    b2-=lr*gc/n;ep++;if(e===9)loss.push(L/n);
+  }
+  drawN();
+}
+function drawN(){
+  for(let i=0;i<30;i++)for(let j=0;j<30;j++){const o=fwd(i/15-1+1/30,j/15-1+1/30)[1];
+    nc.fillStyle=`rgb(${Math.round(59+o*(228-59))},${Math.round(111+o*(87-111))},${Math.round(212+o*(46-212))})`;nc.globalAlpha=.45;nc.fillRect(i*10,j*10,10,10)}
+  nc.globalAlpha=1;let ok=0;
+  for(const[x,y,t]of pts){if((fwd(x,y)[1]>.5)===!!t)ok++;nc.fillStyle=t?'#e4572e':'#3b6fd4';nc.strokeStyle='#14213d';nc.beginPath();nc.arc((x+1)*150,(y+1)*150,5,0,7);nc.fill();nc.stroke()}
+  lc.clearRect(0,0,340,300);
+  if(loss.length>1){const mx=Math.max(...loss),sx=320/Math.max(loss.length-1,100);lc.strokeStyle='#0b7a75';lc.lineWidth=2;lc.beginPath();
+    loss.forEach((v,i)=>{const x=10+i*sx,y=285-v/mx*265;i?lc.lineTo(x,y):lc.moveTo(x,y)});lc.stroke()}
+  $('n1').textContent=ep;$('n2').textContent=loss.length?loss[loss.length-1].toFixed(3):'–';$('n3').textContent=Math.round(ok/pts.length*100)+'%';
+}
+$('ngo').onclick=()=>{clearInterval(nt);nt=setInterval(train,33)};
+$('npause').onclick=()=>clearInterval(nt);
+['nreset'].forEach(i=>$(i).onclick=ninit);['ds','hid','lr'].forEach(i=>$(i).onchange=ninit);
+ninit();
+/* ---------- 7. Math & logic ---------- */
+function parseF(src){
+  const t=src.replace(/\s+/g,'').match(/<->|->|[A-Z]|[&|!()]/g)||[];let i=0;
+  const iff=()=>{let a=imp();while(t[i]==='<->'){i++;const l=a,r=imp();a=e=>l(e)===r(e)}return a};
+  const imp=()=>{const l=or();if(t[i]==='->'){i++;const r=imp();return e=>!l(e)||r(e)}return l};
+  const or=()=>{let a=and();while(t[i]==='|'){i++;const l=a,r=and();a=e=>l(e)||r(e)}return a};
+  const and=()=>{let a=neg();while(t[i]==='&'){i++;const l=a,r=neg();a=e=>l(e)&&r(e)}return a};
+  const neg=()=>{const x=t[i++];if(x==='!'){const f=neg();return e=>!f(e)}if(x==='('){const f=iff();i++;return f}if(/^[A-Z]$/.test(x||''))return e=>e[x];throw Error('unexpected '+(x||'end of text'))};
+  const f=iff();if(i<t.length)throw Error('unexpected '+t[i]);return f;
+}
+$('ent').onclick=()=>{
+  try{
+    const kb=$('kb').value.split(';').filter(x=>x.trim()).map(parseF),q=parseF($('qy').value);
+    const vars=[...new Set(($('kb').value+$('qy').value).match(/[A-Z]/g)||[])].sort();
+    if(vars.length>5)throw Error('use at most 5 symbols');
+    let h='<table><tr>'+vars.map(v=>`<th>${v}</th>`).join('')+'<th>KB true?</th><th>Query</th></tr>',ok=true,models=0;
+    for(let m=0;m<1<<vars.length;m++){
+      const e={};vars.forEach((v,j)=>e[v]=!!(m>>(vars.length-1-j)&1));
+      const k=kb.every(f=>f(e)),qv=q(e);if(k){models++;if(!qv)ok=false}
+      h+=`<tr${k?' style="background:#fff3c4"':''}>`+vars.map(v=>`<td>${e[v]?'T':'F'}</td>`).join('')+`<td>${k?'yes':'no'}</td><td>${qv?'T':'F'}</td></tr>`;
+    }
+    $('entOut').innerHTML=`<p><b>${models?(ok?'The knowledge base entails the query.':'The knowledge base does not entail the query.'):'The knowledge base is contradictory: no model satisfies it.'}</b> ${models} model(s) satisfy it (highlighted)${models?(ok?', and the query is true in all of them.':', and the query is false in at least one.'):'.'}</p>`+h+'</table>';
+  }catch(e){$('entOut').textContent='Could not read the sentence: '+e.message}
+};
+function bayes(){
+  const ps=+$('bp').value/100,a=+$('bs').value/100,b=+$('bh').value/100,num=a*ps,den=num+b*(1-ps),post=num/den;
+  $('bOut').innerHTML=`<p>P(spam | word) = (${a} × ${ps}) / (${a} × ${ps} + ${b} × ${+(1-ps).toFixed(2)}) = ${num.toFixed(3)} / ${den.toFixed(3)} = <b>${(post*100).toFixed(1)}%</b></p>
+  <p>In 1,000 emails: ${Math.round(ps*1000)} are spam and ${Math.round(a*ps*1000)} of them contain the word. ${Math.round((1-ps)*1000)} are not spam and ${Math.round(b*(1-ps)*1000)} of them contain it. Of the ${Math.round(den*1000)} emails with the word, ${Math.round(num*1000)} are spam.</p>`;
+}
+const KBPRE={
+  default:{kb:'P -> Q; Q -> R; P',qy:'R'},
+  attend:{kb:'A -> E; E -> G; A',qy:'G'},
+  lib:{kb:'C -> M; M -> L; !C',qy:'L'},
+  rain:{kb:'R -> S; S -> D; R',qy:'D'}
+};
+$('kbpre').onchange=()=>{const p=KBPRE[$('kbpre').value];$('kb').value=p.kb;$('qy').value=p.qy;$('ent').click()};
+['bp','bs','bh'].forEach(i=>$(i).oninput=bayes);bayes();$('ent').click();
+
+/* ---------- 8. CSP ---------- */
+const CSPDATA={
+  aus:{
+    V:['T','WA','NT','Q','NSW','V','SA'],
+    E:[['WA','NT'],['WA','SA'],['NT','SA'],['NT','Q'],['SA','Q'],['SA','NSW'],['SA','V'],['Q','NSW'],['NSW','V']],
+    P:{WA:[65,140],NT:[150,60],SA:[170,170],Q:[275,80],NSW:[285,170],V:[245,250],T:[275,320]},
+    unit:'colour',units:'colours',lab:'Colours',
+    slotNames:['Colour 1','Colour 2','Colour 3','Colour 4'],
+    desc:'Colour the regions of Australia so that no neighbours share a colour. The solver assigns regions in a fixed order (South Australia last) and backtracks on conflict. Try 2 colours, which is impossible, and compare the effort.'
+  },
+  bzu:{
+    V:['ENG','PAK','STAT','COAL','MATH','DSA','AI'],
+    E:[['AI','MATH'],['AI','DSA'],['MATH','DSA'],['MATH','STAT'],['DSA','COAL'],['STAT','COAL'],['AI','COAL'],['ENG','PAK'],['COAL','ENG']],
+    P:{AI:[190,170],MATH:[100,95],DSA:[280,95],STAT:[85,220],COAL:[295,220],ENG:[250,310],PAK:[130,310]},
+    unit:'slot',units:'slots',lab:'Exam slots',
+    slotNames:['Mon 9 AM','Mon 2 PM','Tue 9 AM','Tue 2 PM'],
+    desc:'Schedule BZU BS AI Semester III exams (AI=CS 205, MATH, DSA, STAT, COAL, ENG, PAK) into exam slots. Lines connect courses that share students or a hall (CASPAM Seminar Hall / Computer Centre). Try 2 slots to see forward checking catch the AI–MATH–DSA clash early.'
+  }
+};
+const CC=['#e4572e','#6aa0ff','#ffd23f','#7ad7a5'];
+function cspCfg(){return CSPDATA[$('cmode').value]}
+function csp(k,fc){
+  const D=cspCfg(),CV=D.V,CE=D.E;
+  const adj=v=>CE.filter(e=>e.includes(v)).map(e=>e[0]===v?e[1]:e[0]);
+  const st={a:0,b:0,tr:[]},asg={};
+  const lbl=c=>D.slotNames[c]||`${D.unit} ${c+1}`;
+  const bt=(i,dom)=>{
+    if(i===CV.length)return true;const v=CV[i];
+    for(const c of dom[v]){
+      st.a++;let nd=dom;
+      if(!fc&&adj(v).some(u=>asg[u]===c)){st.tr.push(`${v} = ${lbl(c)}: clashes with a neighbour`);continue}
+      if(fc){nd={};for(const x in dom)nd[x]=dom[x].slice();let dead=null;
+        for(const u of adj(v))if(asg[u]===undefined){nd[u]=nd[u].filter(x=>x!==c);if(!nd[u].length)dead=u}
+        if(dead){st.tr.push(`${v} = ${lbl(c)}: ${dead} would have no ${D.units} left`);continue}}
+      asg[v]=c;st.tr.push(`${v} = ${lbl(c)}`);
+      if(bt(i+1,nd))return true;
+      delete asg[v];st.b++;st.tr.push(`backtrack from ${v}`);
+    }
+    return false;
+  };
+  const dom={};CV.forEach(v=>dom[v]=[...Array(k).keys()]);
+  st.ok=bt(0,dom);st.asg={...asg};return st;
+}
+function drawM(asg){
+  const D=cspCfg(),g=$('cm').getContext('2d');
+  g.clearRect(0,0,380,350);g.strokeStyle='#14213d';g.lineWidth=2;
+  D.E.forEach(([a,b])=>{g.beginPath();g.moveTo(...D.P[a]);g.lineTo(...D.P[b]);g.stroke()});
+  D.V.forEach(v=>{
+    g.beginPath();g.arc(...D.P[v],24,0,7);
+    g.fillStyle=asg&&asg[v]!==undefined?CC[asg[v]]:'#fff';
+    g.fill();g.stroke();
+    g.fillStyle='#14213d';g.font='600 12px "Bricolage Grotesque",sans-serif';g.textAlign='center';
+    g.fillText(v,D.P[v][0],D.P[v][1]+4);
+  });
+}
+function runC(fc){
+  const D=cspCfg(),k=+$('ck').value,r=csp(k,fc);drawM(r.ok?r.asg:null);
+  const o=csp(k,!fc);
+  const msg=r.ok?($('cmode').value==='bzu'?'A clash-free exam timetable was found.':'A valid colouring was found.'):`No valid assignment exists with ${k} ${D.units}.`;
+  let legend='';
+  if(r.ok&&$('cmode').value==='bzu'){
+    legend='<p>'+D.slotNames.slice(0,k).map((s,i)=>`<span style="display:inline-block;width:.8em;height:.8em;background:${CC[i]};border:1px solid #14213d;vertical-align:-.1em;margin:0 .25em 0 .6em"></span>${s}`).join('')+'</p>';
+  }
+  $('cOut').innerHTML=`<p><b>${msg}</b></p>${legend}<table><tr><th>Method</th><th>Assignments tried</th><th>Backtracks</th></tr><tr><td>${fc?'Forward checking':'Plain'} (this run)</td><td>${r.a}</td><td>${r.b}</td></tr><tr><td>${fc?'Plain':'Forward checking'}</td><td>${o.a}</td><td>${o.b}</td></tr></table>`;
+  $('cTr').textContent=r.tr.slice(0,40).join('\n')+(r.tr.length>40?`\n… ${r.tr.length-40} more steps`:'');
+}
+$('cmode').onchange=()=>{const D=cspCfg();$('ckLab').textContent=D.lab;$('cDesc').textContent=D.desc;$('cOut').innerHTML='';$('cTr').textContent='';drawM()};
+$('cplain').onclick=()=>runC(false);$('cfc').onclick=()=>runC(true);drawM();
+
+/* ---------- 9. Chatbot ---------- */
+const INT=[
+ ['Greeting','hi hello hey salam assalam assalamualaikum aoa salamualikum greetings yo sup morning afternoon evening','Wa Alaikum Assalam / Hi! Welcome to Mindforge. Ask me about search, optimization, expert systems, games, neural networks, Bayes, constraints, CS 205, CASPAM or BZU.'],
+ ['How are you','how are you whats up what is up hows it going doing good','Doing great and ready to run some algorithms! What would you like to explore in Mindforge?'],
+ ['Thanks','thanks thank you thankyou ty shukriya jazakallah appreciate','You are welcome! Good luck with your CS 205 demo and viva.'],
+ ['Goodbye','bye goodbye see you later cya take care allah hafiz khuda hafiz','Allah Hafiz! Come back anytime if you want to test another algorithm.'],
+ ['Who are you','who are you what are you your name maker made created built bot chatbot','I am the Mindforge Bot, a lightweight keyword-and-cosine-similarity chatbot built for the CASPAM CS 205 Artificial Intelligence project at BZU.'],
+ ['Help','help what can you do topics options menu guide commands list','You can ask me about A*, BFS/DFS/UCS, simulated annealing, expert systems, minimax/alpha-beta, neural networks, Bayes, logic entailment, CSP exam scheduling, CS 205, CASPAM, or BZU campus landmarks.'],
+ ['A* search','astar a star heuristic informed optimal admissible manhattan path route cost','A* expands the node with the lowest f(n) = g(n) + h(n). With an admissible heuristic it always finds the cheapest path. Watch it in the Search tab.'],
+ ['Breadth, depth and uniform-cost search','bfs dfs breadth depth uniform queue stack frontier uninformed search explored','These differ only in which frontier node they take next: oldest for BFS, newest for DFS and cheapest g for uniform-cost. The Search tab compares them.'],
+ ['Simulated annealing','annealing simulated hill climbing temperature optimization local optimum tsp salesman tour cooling','Simulated annealing accepts a worse move with probability e^(-Δ/T), so it can escape local optima. The Optimization tab compares it with hill climbing.'],
+ ['Expert systems','expert rule rules forward chaining backward inference knowledge base facts why','An expert system fires if-then rules over known facts until nothing new follows, and records which rule produced each fact so it can explain itself.'],
+ ['Minimax and alpha-beta','minimax alpha beta pruning game tictactoe tree player adversarial','Minimax assumes perfect opponents. Alpha-beta skips branches that cannot change the result, so it picks the same move while visiting fewer positions.'],
+ ['Neural networks','neural network neuron hidden backpropagation gradient loss xor learning weights','A neural network stacks weighted sums and non-linear functions. Backpropagation uses the chain rule to adjust weights down the loss gradient. Try XOR in the Neural network tab.'],
+ ['Bayes and logic','bayes probability posterior prior spam entailment logic truth table model','Bayes updates a prior belief with evidence: P(H|E) = P(E|H)P(H)/P(E). Entailment checks that a query holds in every model of the knowledge base.'],
+ ['Constraint satisfaction','constraint csp colouring coloring map backtracking forward checking domain variables','A CSP assigns values to variables under constraints. Backtracking undoes dead ends, and forward checking prunes neighbours early.'],
+ ['CASPAM','caspam centre advanced studies pure applied mathematics mathematics programmes bs ms mphil phd motto','CASPAM is the Centre for Advanced Studies in Pure and Applied Mathematics at Bahauddin Zakariya University. It offers BS, MS/MPhil and PhD programmes in Mathematics, with the motto Mathematics for Industry, Society and Humanity.'],
+ ['BZU campus','bzu bahauddin zakariya university multan campus acres founded established bosan road history','Bahauddin Zakariya University began in 1975 as the University of Multan and was renamed in 1979. The main campus is on Bosan Road and covers about 960 acres. Try the Campus route planner tab.'],
+ ['Campus route planner','campus route planner walk map navigate library gate roads closed','The Campus route planner tab runs A-star and the other search algorithms on a schematic map of BZU landmarks and reports distance and walking time. Click a road to close it.'],
+ ['CS 205 course','cs205 cs 205 course artificial intelligence semester instructor syllabus topics','CS 205 is Artificial Intelligence for BS AI Semester III at CASPAM, BZU. Mindforge covers its core topics: search, optimization, expert systems, games, neural networks, logic, Bayes, CSPs and a keyword chatbot.'],
+ ['Exam timetable','exam exams timetable schedule clash slots room hall seminar','Open the Constraints tab and switch the problem to BZU CS/AI exam timetable. It uses backtracking and forward checking to assign courses into clash-free exam slots.'],
+ ['Transport and gates','transport bus point main gate back gate commute bosan road','On the BZU Campus route planner map you can route from Main Gate, Back Gate, or Transport Point to CASPAM and other blocks, and compare walking versus cycling times.'],
+ ['Library and labs','library central computer centre lab labs study books','Central Library and Computer Centre are both included on the Campus route planner map, and there is a BZU Library Access preset in the Math and logic tab.'],
+ ['Hostels','hostel hostels boys girls accommodation residence','Both Boys Hostel and Girls Hostel appear as landmarks in the Campus route planner and in the BZU campus shuttle tour inside the Optimization lab.']
+];
+const tok=x=>new Set(x.toLowerCase().match(/[a-z]+/g)||[]);
+function ask(){
+  const msg=$('cin').value.trim();if(!msg)return;$('cin').value='';
+  const q=tok(msg),sc=INT.map(([n,k,a])=>{const kw=tok(k),hit=[...q].filter(w=>kw.has(w));return{n,a,hit,s:q.size&&kw.size?hit.length/Math.sqrt(q.size*kw.size):0}}).sort((x,y)=>y.s-x.s);
+  const top=sc[0],ok=top.s>=.15;
+  $('chat').innerHTML+=`<p><b>You:</b> ${msg.replace(/</g,'&lt;')}</p><p><b>Bot:</b> ${ok?top.a:'I do not know that yet. Try asking about search, annealing, expert systems, minimax, neural networks, Bayes, constraints, CS 205, CASPAM or BZU.'}</p>`;
+  $('chat').scrollTop=1e5;
+  $('cbT').innerHTML='<table><tr><th>Topic</th><th>Matched words</th><th>Cosine score</th></tr>'+sc.slice(0,4).map((x,i)=>`<tr${i===0&&ok?' style="background:#fff3c4"':''}><td>${x.n}</td><td>${x.hit.join(', ')||'–'}</td><td>${x.s.toFixed(2)}</td></tr>`).join('')+`</table><p>${ok?'Highest score is at least 0.15, so that topic answers.':'No score reached 0.15, so the bot admits it does not know.'}</p>`;
+}
+$('csend').onclick=ask;$('cin').onkeydown=e=>{if(e.key==='Enter')ask()};
+const fab=$('fabChat'),pop=$('chatPop');
+const togglePop=open=>{const on=open===undefined?!pop.classList.contains('on'):open;pop.classList.toggle('on',on);fab.setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('pcin').focus(),0)};
+fab.onclick=()=>togglePop();
+$('chatClose').onclick=()=>togglePop(false);
+$('chatFull').onclick=()=>{togglePop(false);document.querySelector('[data-t=s9]').click()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on'))togglePop(false)});
+function askPop(){
+  const msg=$('pcin').value.trim();if(!msg)return;$('pcin').value='';
+  const q=tok(msg),sc=INT.map(([n,k,a])=>{const kw=tok(k),hit=[...q].filter(w=>kw.has(w));return{n,a,hit,s:q.size&&kw.size?hit.length/Math.sqrt(q.size*kw.size):0}}).sort((x,y)=>y.s-x.s);
+  const top=sc[0],ok=top.s>=.15;
+  const reply=ok?top.a:'I do not know that yet. Try asking about search, annealing, expert systems, minimax, neural networks, Bayes, constraints, CS 205, CASPAM or BZU.';
+  const esc=msg.replace(/</g,'&lt;');
+  $('pchat').innerHTML+=`<p><b>You:</b> ${esc}</p><p><b>Bot:</b> ${reply}</p>`;
+  $('pchat').scrollTop=1e5;
+  $('pmeta').classList.add('on');
+  $('pmeta').innerHTML=ok?`Matched <b>${top.n}</b> (cosine score ${top.s.toFixed(2)}; words: ${top.hit.join(', ')})`:`No topic reached 0.15 (top: ${top.n}, ${top.s.toFixed(2)})`;
+  // Mirror to the main Chatbot tab so both stay in sync
+  $('chat').innerHTML+=`<p><b>You:</b> ${esc}</p><p><b>Bot:</b> ${reply}</p>`;
+  $('chat').scrollTop=1e5;
+  $('cbT').innerHTML='<table><tr><th>Topic</th><th>Matched words</th><th>Cosine score</th></tr>'+sc.slice(0,4).map((x,i)=>`<tr${i===0&&ok?' style="background:#fff3c4"':''}><td>${x.n}</td><td>${x.hit.join(', ')||'–'}</td><td>${x.s.toFixed(2)}</td></tr>`).join('')+`</table><p>${ok?'Highest score is at least 0.15, so that topic answers.':'No score reached 0.15, so the bot admits it does not know.'}</p>`;
+}
+$('pcsend').onclick=askPop;$('pcin').onkeydown=e=>{if(e.key==='Enter')askPop()};
+/* ---------- 3D ---------- */
+if(window.THREE){
+const mk=cv=>{const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(cv.width,cv.height,false);return r};
+/* hero network */
+(()=>{
+  const cv=$('hero'),r=mk(cv),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,cv.width/cv.height,.1,50);cam.position.set(0,0,7);
+  const g=new THREE.Group();sc.add(g);const P=[];
+  [4,6,3].forEach((n,li)=>{for(let i=0;i<n;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.14,16,16),new THREE.MeshBasicMaterial({color:li===1?0x0b7a75:li?0xe4572e:0x14213d}));
+    m.position.set((li-1)*2.4,(i-(n-1)/2)*.8,(Math.random()-.5)*1.2);g.add(m);P.push([li,m]);
+  }});
+  const pts=[];P.forEach(([la,a])=>P.forEach(([lb,b])=>{if(lb===la+1)pts.push(a.position,b.position)}));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x14213d,transparent:true,opacity:.3})));
+  let t=0;(function an(){t+=.02;g.rotation.y=Math.sin(t*.4)*.8;g.rotation.x=.25;P.forEach(([,m],i)=>m.scale.setScalar(1+.3*Math.sin(t*2+i)));r.render(sc,cam);requestAnimationFrame(an)})();
+})();
+/* landscape */
+const f=(x,z)=>.12*(x*x+z*z)+.7*Math.sin(1.6*x)*Math.cos(1.6*z),cl=v=>Math.max(-4,Math.min(4,v));
+const lcv=$('land'),lr3=mk(lcv),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,lcv.width/lcv.height,.1,100);
+sc.add(new THREE.AmbientLight(0xffffff,.65));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,8,4);sc.add(dl);
+const geo=new THREE.PlaneGeometry(8,8,60,60);geo.rotateX(-Math.PI/2);
+const pos=geo.attributes.position,col=[];let lo=1e9,hi=-1e9;
+for(let i=0;i<pos.count;i++){const y=f(pos.getX(i),pos.getZ(i));pos.setY(i,y);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+const c1=new THREE.Color(0x3b6fd4),c2=new THREE.Color(0xffd23f),c3=new THREE.Color(0xe4572e);
+for(let i=0;i<pos.count;i++){const t=(pos.getY(i)-lo)/(hi-lo),c=t<.5?c1.clone().lerp(c2,t*2):c2.clone().lerp(c3,(t-.5)*2);col.push(c.r,c.g,c.b)}
+geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+const mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide}));sc.add(mesh);
+sc.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x14213d,wireframe:true,transparent:true,opacity:.12})));
+let gmin=1e9;for(let i=-80;i<=80;i++)for(let j=-80;j<=80;j++)gmin=Math.min(gmin,f(i/20,j/20));
+$('l5').textContent=gmin.toFixed(2);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.15,20,20),new THREE.MeshPhongMaterial({color:0x14213d,emissive:0x14213d}));sc.add(ball);
+let bx=3,bz=3,steps=0,run=false,T=1,trail=[],line=null,done=false;
+function put(){
+  const y=f(bx,bz);ball.position.set(bx,y+.15,bz);trail.push(new THREE.Vector3(bx,y+.18,bz));if(trail.length>600)trail.shift();
+  if(line){sc.remove(line);line.geometry.dispose()}
+  line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trail),new THREE.LineBasicMaterial({color:0x14213d}));sc.add(line);
+  $('l1').textContent=bx.toFixed(2);$('l2').textContent=bz.toFixed(2);$('l3').textContent=y.toFixed(2);$('l4').textContent=steps;
+}
+function place(x,z){bx=cl(x);bz=cl(z);steps=0;T=1;trail=[];done=false;run=false;$('lmsg').innerHTML='<b>Press Roll.</b>';put()}
+function verdict(){run=false;done=true;const y=f(bx,bz);
+  $('lmsg').innerHTML=y-gmin<.08?`<b>Reached the global minimum</b> (height ${y.toFixed(2)}).`:`<b>Stuck in a local minimum</b> at height ${y.toFixed(2)}, while the lowest point is ${gmin.toFixed(2)}. Try annealing noise.`}
+function step(){
+  const e=1e-3,gx=(f(bx+e,bz)-f(bx-e,bz))/2/e,gz=(f(bx,bz+e)-f(bx,bz-e))/2/e,lr=+$('glr').value,noise=$('gnoise').checked;
+  let nx=bx-lr*gx,nz=bz-lr*gz;
+  if(noise){nx+=(Math.random()-.5)*.6*T;nz+=(Math.random()-.5)*.6*T;T*=.99}
+  bx=cl(nx);bz=cl(nz);steps++;put();
+  if(noise?T<.02:Math.hypot(gx,gz)<.01)verdict();
+}
+$('grun').onclick=()=>{if(done)place((Math.random()*2-1)*3.5,(Math.random()*2-1)*3.5);run=true;$('lmsg').innerHTML='<b>Rolling…</b>'};
+$('gpause').onclick=()=>run=false;
+$('grand').onclick=()=>place((Math.random()*2-1)*3.5,(Math.random()*2-1)*3.5);
+let az=.8,el=.7,dist=11,drag=null;
+const upd=()=>{cam.position.set(dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el),dist*Math.cos(el)*Math.cos(az));cam.lookAt(0,1,0)};upd();
+lcv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:false};lcv.setPointerCapture(e.pointerId)};
+lcv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>3)drag.moved=true;
+  if(drag.moved){az-=dx*.01;el=Math.max(.15,Math.min(1.5,el+dy*.01));drag.x=e.clientX;drag.y=e.clientY;upd()}};
+lcv.onpointerup=e=>{
+  if(drag&&!drag.moved){const b=lcv.getBoundingClientRect(),rc=new THREE.Raycaster();
+    rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1),cam);
+    const h=rc.intersectObject(mesh)[0];if(h)place(h.point.x,h.point.z)}
+  drag=null};
+lcv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(6,Math.min(18,dist+e.deltaY*.01));upd()},{passive:false});
+place(3,3);
+(function loop(){if(run){step();step()}lr3.render(sc,cam);requestAnimationFrame(loop)})();
+
+(()=>{
+const AL=[2,6,6,1],NL=AL.length,H=1.2,rnd=()=>Math.random()*2-1;
+let Wt,Bs,pts,ep=0,loss=0,run=false;
+function data(){const k=$('ds3').value,p=[];for(let i=0;i<100;i++){let x=rnd(),y=rnd(),t;
+  if(k==='xor')t=x*y>0?1:0;else if(k==='circle')t=x*x+y*y<.4?1:0;else{t=i%2;x=(t?.5:-.5)+rnd()*.35;y=(t?.5:-.5)+rnd()*.35}
+  p.push([x,y,t])}return p}
+function init(){Wt=[];Bs=[];for(let l=1;l<NL;l++){Wt.push(Array.from({length:AL[l]},()=>Array.from({length:AL[l-1]},()=>rnd()*Math.sqrt(2/AL[l-1]))));Bs.push(Array(AL[l]).fill(0))}
+  ep=0;loss=0;run=false;pts=data();const a=sP.geometry.attributes;
+  pts.forEach(([x,y,t],i)=>{a.position.setXYZ(i,x,t*H+.07,y);const c=t?[.894,.341,.18]:[.231,.435,.831];a.color.setXYZ(i,...c)});a.position.needsUpdate=a.color.needsUpdate=true}
+function fwd(x){const a=[x];for(let l=0;l<NL-1;l++){const p=a[l];a.push(Wt[l].map((w,j)=>{let z=Bs[l][j];for(let i=0;i<w.length;i++)z+=w[i]*p[i];return l===NL-2?1/(1+Math.exp(-z)):Math.tanh(z)}))}return a}
+function train(){
+  const lr=+$('lr3').value,n=pts.length;
+  for(let e=0;e<5;e++){
+    const gW=Wt.map(m=>m.map(r=>r.map(()=>0))),gB=Bs.map(b=>b.map(()=>0));let L=0;
+    for(const[x,y,t]of pts){
+      const a=fwd([x,y]),o=a[NL-1][0];L-=t*Math.log(o+1e-9)+(1-t)*Math.log(1-o+1e-9);
+      let d=[o-t];
+      for(let l=NL-2;l>=0;l--){
+        const nd=Array(AL[l]).fill(0);
+        for(let j=0;j<d.length;j++){gB[l][j]+=d[j];for(let i=0;i<AL[l];i++){gW[l][j][i]+=d[j]*a[l][i];nd[i]+=d[j]*Wt[l][j][i]}}
+        if(l>0)for(let i=0;i<AL[l];i++)nd[i]*=1-a[l][i]*a[l][i];
+        d=nd;
+      }
+    }
+    for(let l=0;l<NL-1;l++)for(let j=0;j<AL[l+1];j++){Bs[l][j]-=lr*gB[l][j]/n;for(let i=0;i<AL[l];i++)Wt[l][j][i]-=lr*gW[l][j][i]/n}
+    ep++;loss=L/n;
+  }
+}
+function orb(cv,cam,look,s){
+  const upd=()=>{cam.position.set(look.x+s.d*Math.cos(s.el)*Math.sin(s.az),look.y+s.d*Math.sin(s.el),look.z+s.d*Math.cos(s.el)*Math.cos(s.az));cam.lookAt(look)};
+  let dr=null;
+  cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!dr)return;s.az-=(e.clientX-dr[0])*.01;s.el=Math.max(.05,Math.min(1.5,s.el+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];upd()};
+  cv.onpointerup=()=>dr=null;
+  cv.addEventListener('wheel',e=>{e.preventDefault();s.d=Math.max(2,Math.min(14,s.d+e.deltaY*.01));upd()},{passive:false});upd();
+}
+const CO=new THREE.Color(.894,.341,.18),CB=new THREE.Color(.231,.435,.831),CW=new THREE.Color(.96,.97,.98),tmp=new THREE.Color();
+const heat=(t,c)=>{c.copy(CW).lerp(t>0?CO:CB,Math.min(1,Math.abs(t)));return c};
+/* network scene */
+const nv=$('net3'),rN=mk(nv),sN=new THREE.Scene(),cN=new THREE.PerspectiveCamera(45,nv.width/nv.height,.1,100);
+sN.add(new THREE.AmbientLight(0xffffff,.7));const dN=new THREE.DirectionalLight(0xffffff,.6);dN.position.set(3,5,6);sN.add(dN);
+orb(nv,cN,new THREE.Vector3(0,0,0),{az:.5,el:.2,d:9});
+const NP=AL.map((n,l)=>Array.from({length:n},(_,i)=>[(l-(NL-1)/2)*1.8,(i-(n-1)/2)*.75,(i%2-.5)*.5])),nodes=[],E=[];
+NP.forEach((layer,l)=>layer.forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.16,20,20),new THREE.MeshPhongMaterial({color:0xffffff}));m.position.set(...p);sN.add(m);nodes.push(m)}));
+for(let l=0;l<NL-1;l++)for(let j=0;j<AL[l+1];j++)for(let i=0;i<AL[l];i++)E.push([l,j,i]);
+const ep3=new Float32Array(E.length*6),ec=new Float32Array(E.length*6);
+E.forEach(([l,j,i],k)=>ep3.set([...NP[l][i],...NP[l+1][j]],k*6));
+const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ep3,3));eg.setAttribute('color',new THREE.BufferAttribute(ec,3));
+sN.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({vertexColors:true})));
+/* surface scene */
+const sv=$('srf3'),rS=mk(sv),sS=new THREE.Scene(),cS=new THREE.PerspectiveCamera(45,sv.width/sv.height,.1,100);
+sS.add(new THREE.AmbientLight(0xffffff,.7));const dS=new THREE.DirectionalLight(0xffffff,.6);dS.position.set(2,5,3);sS.add(dS);
+orb(sv,cS,new THREE.Vector3(0,.5,0),{az:.8,el:.6,d:4.2});
+const sg=new THREE.PlaneGeometry(2,2,40,40);sg.rotateX(-Math.PI/2);sg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(sg.attributes.position.count*3),3));
+sS.add(new THREE.Mesh(sg,new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide})));
+const sP=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:.09,vertexColors:true,sizeAttenuation:true}));
+sP.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(300),3));sP.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(300),3));sS.add(sP);
+const probe=new THREE.Mesh(new THREE.SphereGeometry(.07,16,16),new THREE.MeshBasicMaterial({color:0x14213d}));sS.add(probe);
+function draw(){
+  const px=+$('px').value,py=+$('py').value,a=fwd([px,py]);
+  nodes.forEach((m,k)=>{let l=0,r=k;while(r>=AL[l]){r-=AL[l];l++}const v=a[l][r],t=l===NL-1?v*2-1:v;heat(t,tmp);m.material.color.copy(tmp);m.scale.setScalar(.8+.5*Math.abs(t))});
+  E.forEach(([l,j,i],k)=>{const w=Wt[l][j][i],sc2=Math.min(1,Math.abs(w)/1.5);tmp.setRGB(.78,.82,.85).lerp(w>0?CO:CB,sc2);ec.set([tmp.r,tmp.g,tmp.b,tmp.r,tmp.g,tmp.b],k*6)});
+  eg.attributes.color.needsUpdate=true;
+  const p=sg.attributes.position,c=sg.attributes.color;
+  for(let i=0;i<p.count;i++){const o=fwd([p.getX(i),p.getZ(i)])[NL-1][0];p.setY(i,o*H);heat(o*2-1,tmp);c.setXYZ(i,tmp.r,tmp.g,tmp.b)}
+  p.needsUpdate=c.needsUpdate=true;sg.computeVertexNormals();
+  probe.position.set(px,a[NL-1][0]*H+.08,py);
+  let ok=0;for(const[x,y,t]of pts)if((fwd([x,y])[NL-1][0]>.5)===!!t)ok++;
+  $('e3').textContent=ep;$('lo3').textContent=ep?loss.toFixed(3):'–';$('ac3').textContent=Math.round(ok/pts.length*100)+'%';$('pr3').textContent=a[NL-1][0].toFixed(2);
+}
+$('go3').onclick=()=>run=true;$('pause3').onclick=()=>run=false;$('reset3b').onclick=init;$('ds3').onchange=init;
+init();
+(function L(){if(run)train();draw();rN.render(sN,cN);rS.render(sS,cS);requestAnimationFrame(L)})();
+})();
+}else{$('lmsg').textContent='The 3D views need an internet connection to load three.js.'}
+/* ---------- 12. Campus route planner ---------- */
+const KN=[['Main Gate',60,340],['Admin Block',170,280],['Central Library',300,230],['CASPAM',430,160],['Computer Centre',330,110],['Jinnah Auditorium',220,150],['Pharmacy Faculty',520,260],['Cafe',250,330],['Boys Hostel',540,80],['Girls Hostel',130,60],['Transport Point',100,380],['Back Gate',590,350]];
+const KR=[[0,1,1.1],[0,10,1],[0,7,1.2],[1,7,1.1],[1,2,1.15],[1,5,1.2],[2,7,1.2],[2,5,1.1],[2,4,1.25],[2,3,1.1],[2,6,1.2],[3,4,1.1],[3,6,1.15],[3,8,1.3],[4,5,1.15],[4,8,1.2],[5,9,1.3],[6,11,1.1],[7,11,1.4],[10,7,1.2]];
+const KM=2.5,kd=(a,b)=>Math.hypot(KN[a][1]-KN[b][1],KN[a][2]-KN[b][2]);
+const KE=KR.map(([a,b,f])=>({a,b,w:Math.round(kd(a,b)*KM*f),off:false}));
+const kc=$('kmap').getContext('2d');
+let ktimer=null,khoverEdge=null,khoverNode=null;
+
+KN.forEach((n,i)=>{['ks','kg'].forEach(id=>$(id).add(new Option(n[0],i)))});
+$('kg').value=3;
+
+function distToSeg(px,py,x1,y1,x2,y2){
+  const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
+  if(!len2)return Math.hypot(px-x1,py-y1);
+  const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/len2));
+  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+}
+
+function* ksearch(alg,s,g){
+  const adj=KN.map(()=>[]);
+  KE.forEach(e=>{if(!e.off){adj[e.a].push([e.b,e.w]);adj[e.b].push([e.a,e.w])}});
+  const h=n=>Math.round(kd(n,g)*KM),best={[s]:0},par={},closed=new Set(),seen=new Set([s]);
+  let open=[s],exp=0;
+  const pri=n=>alg==='ucs'?best[n]:alg==='greedy'?h(n):best[n]+h(n);
+  while(open.length){
+    let i=0;
+    if(alg==='dfs')i=open.length-1;
+    else if(alg!=='bfs'){let m=1e9;open.forEach((n,j)=>{const p=pri(n);if(p<m){m=p;i=j}})}
+    const n=open.splice(i,1)[0];
+    if(closed.has(n))continue;
+    closed.add(n);exp++;
+    const gn=best[n],hn=h(n),fn=gn+hn;
+    if(n===g){
+      const path=[];for(let x=n;x!==undefined;x=par[x])path.push(x);
+      return{found:1,path:path.reverse(),exp,cost:gn,open,closed,cur:n,gn,hn,fn};
+    }
+    const reason=alg==='bfs'?'oldest in queue (ignores distance)':
+      alg==='dfs'?'newest on stack (depth-first)':
+      alg==='ucs'?`lowest g = ${gn} m`:
+      alg==='greedy'?`lowest h = ${hn} m`:
+      `lowest f = g + h = ${gn} + ${hn} = ${fn} m`;
+    const frontierTxt=open.filter(x=>!closed.has(x))
+      .map(x=>`${KN[x][0]} (g=${best[x]}, h=${h(x)}, f=${best[x]+h(x)})`).join(', ')||'empty';
+    yield{cur:n,open,closed,exp,gn,hn,fn,why:`Step ${exp}: Expanded ${KN[n][0]} — ${reason}.
+Frontier: ${frontierTxt}`};
+    for(const[m,w]of adj[n]){
+      const ng=best[n]+w;
+      if(alg==='bfs'||alg==='dfs'){if(seen.has(m))continue;seen.add(m)}
+      else if(closed.has(m)||(best[m]!==undefined&&best[m]<=ng))continue;
+      best[m]=ng;par[m]=n;open.push(m);
+    }
+  }
+  return{found:0,path:[],exp,cost:0,open,closed};
+}
+
+const KW=640,KH=430,KL=['b','b','b','b','b','b','b','b','b','b','r','a'];
+let kl=[null,null];
+
+function kdraw(st,path){
+  kl=[st,path];
+  const cv=$('kmap'),d=window.devicePixelRatio||1,w=cv.clientWidth||KW;
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*KH/KW*d)}
+  kc.setTransform(cv.width/KW,0,0,cv.height/KH,0,0);
+  kc.clearRect(0,0,KW,KH);kc.lineCap='round';kc.textBaseline='middle';
+  const F=b=>(b?'600 ':'')+'12px "Bricolage Grotesque",system-ui,sans-serif';
+  const chip=(t,cx,cy,col,bold,bg='rgba(255,255,255,.93)')=>{
+    kc.font=F(bold);const tw=kc.measureText(t).width+10;
+    kc.fillStyle=bg;kc.beginPath();kc.rect(cx-tw/2,cy-9,tw,18);kc.fill();
+    kc.fillStyle=col;kc.textAlign='center';kc.fillText(t,cx,cy+.5);
+  };
+  const s=+$('ks').value,g=+$('kg').value;
+  const P=new Set();
+  if(path)path.forEach((n,i)=>{if(i)P.add(Math.min(n,path[i-1])+'-'+Math.max(n,path[i-1]))});
+  const on=e=>P.has(Math.min(e.a,e.b)+'-'+Math.max(e.a,e.b));
+
+  // Optional straight-line heuristic vector h(n)
+  if($('kh').checked&&st&&st.cur!==undefined&&st.cur!==g&&!path){
+    const a=KN[st.cur],b=KN[g];
+    kc.strokeStyle='#6b4fbb';kc.lineWidth=2.5;kc.setLineDash([5,5]);
+    kc.beginPath();kc.moveTo(a[1],a[2]);kc.lineTo(b[1],b[2]);kc.stroke();kc.setLineDash([]);
+    chip(`h = ${Math.round(kd(st.cur,g)*KM)} m`,(a[1]+b[1])/2,(a[2]+b[2])/2-14,'#6b4fbb',true,'rgba(245,241,255,.95)');
+  }
+
+  // Edges
+  KE.forEach(e=>{
+    const a=KN[e.a],b=KN[e.b],hov=khoverEdge===e;
+    kc.strokeStyle=e.off?'#e4572e':on(e)?'#0b7a75':hov?'#14213d':'#b3c0c8';
+    kc.lineWidth=on(e)?7:hov?6:4;
+    kc.setLineDash(e.off?[7,7]:[]);
+    kc.beginPath();kc.moveTo(a[1],a[2]);kc.lineTo(b[1],b[2]);kc.stroke();
+    kc.setLineDash([]);
+  });
+
+  // Edge labels
+  KE.forEach(e=>{
+    const a=KN[e.a],b=KN[e.b];
+    chip(e.off?'closed':e.w+' m',(a[1]+b[1])/2,(a[2]+b[2])/2,
+      e.off?'#e4572e':on(e)?'#0b7a75':'#5b6b75',on(e)||e.off);
+  });
+
+  // Nodes
+  KN.forEach((n,i)=>{
+    let c='#fff';
+    if(st){if(st.closed.has(i))c='#a6dcd8';if(st.open.includes(i))c='#ffe58a'}
+    if(path&&path.includes(i))c='#0b7a75';
+    if(i===s)c='#2e7d32';if(i===g)c='#e4572e';
+    if(khoverNode===i){kc.beginPath();kc.arc(n[1],n[2],17,0,7);kc.fillStyle='rgba(20,33,61,.12)';kc.fill()}
+    kc.beginPath();kc.arc(n[1],n[2],12,0,7);kc.fillStyle=c;kc.fill();
+    kc.strokeStyle='#14213d';kc.lineWidth=2.5;kc.stroke();
+    if(st&&st.cur===i&&!path){
+      kc.beginPath();kc.arc(n[1],n[2],18,0,7);kc.strokeStyle='#e4572e';kc.lineWidth=3;kc.stroke();
+    }
+  });
+
+  // Node labels
+  KN.forEach((n,i)=>{
+    kc.font=F(true);const mw=kc.measureText(n[0]).width+10,p=KL[i];
+    const cx=p==='r'?n[1]+20+mw/2:n[1],cy=p==='a'?n[2]-25:p==='r'?n[2]:n[2]+25;
+    chip(n[0],cx,cy,'#14213d',true);
+  });
+}
+
+function kdone(v){
+  const spd=+$('kmode').value,modeTxt=spd===80?'walking':'cycling';
+  if(!v.found){
+    $('kmsg').innerHTML='<b>No route:</b> the closed roads cut the campus apart.';
+    $('kwhy').textContent=`Search stopped after expanding ${v.exp} landmark(s): frontier is empty.`;
+    return;
+  }
+  const mins=v.cost===0?0:Math.max(1,Math.round(v.cost/spd));
+  const alg=$('kalg').value;
+  $('kmsg').innerHTML=`<b>Route:</b> ${v.path.map(n=>KN[n][0]).join(' → ')}<br>Distance <b>${v.cost} m</b>, about <b>${mins} min</b> ${modeTxt}. Expanded ${v.exp} of ${KN.length} landmarks.`;
+  $('kwhy').textContent=`Reached ${KN[v.path[v.path.length-1]][0]} in ${v.exp} expansion(s) with total distance ${v.cost} m (${v.path.length-1} stop(s)). ${alg==='astar'||alg==='ucs'?'This algorithm guarantees the shortest route.':'This algorithm does not guarantee the shortest route.'}`;
+}
+
+function kcoords(e){
+  const b=$('kmap').getBoundingClientRect();
+  return{x:(e.clientX-b.left)/b.width*KW,y:(e.clientY-b.top)/b.height*KH};
+}
+function khitNode(x,y){
+  for(let i=0;i<KN.length;i++)if(Math.hypot(KN[i][1]-x,KN[i][2]-y)<=16)return i;
+  return null;
+}
+function khitEdge(x,y){
+  let best=null,bd=14;
+  KE.forEach(r=>{const d=distToSeg(x,y,KN[r.a][1],KN[r.a][2],KN[r.b][1],KN[r.b][2]);if(d<bd){bd=d;best=r}});
+  return best;
+}
+
+$('krun').onclick=()=>{
+  clearInterval(ktimer);
+  const it=ksearch($('kalg').value,+$('ks').value,+$('kg').value),delay=+$('kspd').value;
+  if(delay===0){
+    let r;do{r=it.next()}while(!r.done);
+    kdraw(r.value,r.value.path);kdone(r.value);return;
+  }
+  const step=()=>{
+    const r=it.next();
+    if(r.done){clearInterval(ktimer);kdraw(r.value,r.value.path);kdone(r.value)}
+    else{kdraw(r.value);$('kmsg').innerHTML=`Expanded <b>${KN[r.value.cur][0]}</b>.`;$('kwhy').textContent=r.value.why}
+  };
+  step();ktimer=setInterval(step,delay);
+};
+
+$('kcmp').onclick=()=>{
+  clearInterval(ktimer);
+  const s=+$('ks').value,g=+$('kg').value,res=[];
+  for(const a in NAMES){
+    const it=ksearch(a,s,g);let r;do{r=it.next()}while(!r.done);
+    res.push({a,v:r.value});
+  }
+  const minDist=Math.min(...res.filter(x=>x.v.found).map(x=>x.v.cost));
+  let h='<table><tr><th>Algorithm</th><th>Landmarks expanded</th><th>Distance</th><th>Stops</th></tr>';
+  res.forEach(({a,v})=>{
+    const opt=v.found&&v.cost===minDist;
+    h+=`<tr${opt?' style="background:#fff3c4"':''}><td>${NAMES[a]}</td><td>${v.exp}</td><td>${v.found?v.cost+' m':'no route'}</td><td>${v.found?v.path.length-1:'–'}</td></tr>`;
+  });
+  $('kout').innerHTML=h+'</table>';
+};
+
+$('kswap').onclick=()=>{
+  clearInterval(ktimer);
+  const s=$('ks').value;$('ks').value=$('kg').value;$('kg').value=s;
+  kdraw();
+};
+
+$('kopen').onclick=()=>{KE.forEach(e=>e.off=false);kdraw();$('kmsg').innerHTML='<b>All roads reopened.</b>'};
+$('kh').onchange=()=>kdraw(...kl);
+
+$('kmap').onpointermove=e=>{
+  const {x,y}=kcoords(e),hn=khitNode(x,y),he=hn===null?khitEdge(x,y):null;
+  if(hn!==khoverNode||he!==khoverEdge){
+    khoverNode=hn;khoverEdge=he;
+    $('kmap').style.cursor=(hn!==null||he)?'pointer':'default';
+    kdraw(...kl);
+  }
+};
+$('kmap').onpointerleave=()=>{khoverNode=null;khoverEdge=null;kdraw(...kl)};
+
+$('kmap').onclick=e=>{
+  const {x,y}=kcoords(e),hn=khitNode(x,y);
+  if(hn!==null){
+    clearInterval(ktimer);
+    if(e.shiftKey)$('ks').value=hn;else $('kg').value=hn;
+    kdraw();$('kmsg').innerHTML=`<b>Set ${e.shiftKey?'start':'destination'}</b> to ${KN[hn][0]}. Press Find route.`;
+    return;
+  }
+  const best=khitEdge(x,y);
+  if(best){
+    best.off=!best.off;clearInterval(ktimer);kdraw();
+    $('kmsg').innerHTML=best.off?`<b>Closed</b> the road ${KN[best.a][0]} to ${KN[best.b][0]}. Press Find route.`:'<b>Reopened</b> that road.';
+  }
+};
+
+['ks','kg'].forEach(i=>$(i).onchange=()=>{clearInterval(ktimer);kdraw()});
+kdraw();
+addEventListener('resize',()=>kdraw(...kl));
+document.querySelector('[data-t=s12]').addEventListener('click',()=>setTimeout(()=>kdraw(...kl),0));
+</script>
+</body>
+</html>
