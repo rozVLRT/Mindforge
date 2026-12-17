@@ -63,16 +63,31 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 .chat-pop-foot{display:flex;gap:.4rem;padding:.55rem;border-top:2px solid var(--ink);background:var(--card)}
 .chat-pop-foot input{flex:1;min-width:0}
 @media(max-width:480px){.fab-chat{right:14px;bottom:14px;width:50px;height:50px}.chat-pop{right:12px;bottom:74px;width:calc(100vw - 24px)}}
+
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0}
+.home-card{border:2px solid var(--ink);border-radius:8px;padding:.85rem;background:var(--paper);display:flex;flex-direction:column;gap:.35rem}
+.home-card h3{margin:0;font-size:1.05rem;line-height:1.25}
+.home-card p{margin:0;font-size:.9rem;flex:1}
+.home-card .tag{display:inline-block;align-self:flex-start;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--hi);color:var(--ink);padding:.12rem .45rem;border-radius:4px;border:1px solid var(--ink)}
+.home-links{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.home-links button{font-size:.82rem;padding:.25rem .55rem;background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.clo-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin:.8rem 0}
+.clo-box{border-left:4px solid var(--teal);background:#e8f5f3;padding:.55rem .75rem;border-radius:4px;font-size:.9rem}
+.hiw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem;margin:.5rem 0}
+.hiw-box{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem;font-size:.9rem}
+.hiw-box b{display:block;color:var(--teal);margin-bottom:.15rem}
+.hiw-viva{margin:.5rem 0 .2rem;padding:.45rem .65rem;background:#fff8dc;border-left:3px solid var(--hi);font-size:.88rem;border-radius:4px}
 </style>
 </head>
 <body>
 <header>
 <canvas id="hero" class="hero" width="360" height="220" aria-hidden="true"></canvas>
 <h1><mark>Mindforge</mark></h1>
-<p>A CASPAM project at Bahauddin Zakariya University, Multan. Eight working AI techniques you can run, watch and question. Every result comes with the numbers and the reasoning behind it. CS 205 Artificial Intelligence, BS AI Semester III.</p>
+<p>A CASPAM project at Bahauddin Zakariya University, Multan. Interactive AI labs covering the full CS 205 syllabus—run every algorithm, inspect the numbers, and see the reasoning behind every decision. BS AI Semester III.</p>
 </header>
 <nav role="tablist">
-<button role="tab" data-t="s1" aria-selected="true">Search visualizer</button>
+<button role="tab" data-t="s0" aria-selected="true">Home</button>
+<button role="tab" data-t="s1" aria-selected="false">Search visualizer</button>
 <button role="tab" data-t="s12" aria-selected="false">Campus route planner</button>
 <button role="tab" data-t="s2" aria-selected="false">Optimization lab</button>
 <button role="tab" data-t="s3" aria-selected="false">Expert system</button>
@@ -87,7 +102,58 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 </nav>
 <main>
 
-<section id="s1" class="on">
+<section id="s0" class="on">
+<h2>CS 205 — Artificial Intelligence Course Studio</h2>
+<p><b>3 (2-3) credit hours</b> · Prerequisite: Object Oriented Programming · Practical language: Python · CASPAM, Bahauddin Zakariya University, Multan.</p>
+<div class="clo-row">
+  <div class="clo-box"><b>CLO-1 (C2)</b><br>Understand fundamental Python constructs.</div>
+  <div class="clo-box"><b>CLO-2 (C2)</b><br>Understand key Artificial Intelligence concepts.</div>
+  <div class="clo-box"><b>CLO-3 (C3)</b><br>Implement AI techniques and case studies.</div>
+</div>
+
+<h3>Approved Course Modules (01–09)</h3>
+<p>Every module from the approved course outline is mapped directly to interactive Mindforge laboratories below.</p>
+<div class="home-grid">
+  <article class="home-card"><span class="tag">Module 01</span><h3>Introduction to AI &amp; Knowledge-Based Systems</h3><p>AI foundations, KBS, symbolic manipulation, pattern matching, decision making, and separating knowledge, data, and code.</p><div class="home-links"><button data-jump="s3">Expert system →</button></div></article>
+  <article class="home-card"><span class="tag">Module 02</span><h3>Reasoning &amp; Knowledge Representation</h3><p>Facts, rules, structures, relationships, forward chaining, and propositional entailment by model checking.</p><div class="home-links"><button data-jump="s3">Expert system →</button><button data-jump="s7">Math &amp; logic →</button></div></article>
+  <article class="home-card"><span class="tag">Module 03</span><h3>Problem Solving by Uninformed Search</h3><p>State space, initial state, actions, goal test, path cost, completeness, optimality (BFS, DFS, UCS).</p><div class="home-links"><button data-jump="s1">Search visualizer →</button><button data-jump="s12">Campus planner →</button></div></article>
+  <article class="home-card"><span class="tag">Module 04</span><h3>Informed, Heuristic &amp; Local Search</h3><p>Heuristics h(n), greedy best-first, A*, hill climbing, simulated annealing, and gradient descent on nonconvex surfaces.</p><div class="home-links"><button data-jump="s1">Search visualizer →</button><button data-jump="s2">Optimization lab →</button><button data-jump="s10">3D landscape →</button></div></article>
+  <article class="home-card"><span class="tag">Module 05</span><h3>Game Playing, Minimax &amp; Alpha-Beta Pruning</h3><p>Adversarial two-player zero-sum search, utility values, minimax recursion, and α–β branch pruning.</p><div class="home-links"><button data-jump="s4">Game-playing studio →</button></div></article>
+  <article class="home-card"><span class="tag">Module 06</span><h3>Classical AI Case Studies</h3><p>General Problem Solver (GPS), ELIZA pattern matching, STUDENT, and MACSYMA symbolic computation.</p><div class="home-links"><button data-jump="s9">Chatbot →</button><button data-jump="s3">Expert system →</button></div></article>
+  <article class="home-card"><span class="tag">Module 07</span><h3>Learning from Examples &amp; Artificial Neural Networks</h3><p>Supervised learning, weights, biases, activation functions (tanh/sigmoid), cross-entropy loss, and backpropagation.</p><div class="home-links"><button data-jump="s5">Neural network →</button><button data-jump="s11">3D network studio →</button></div></article>
+  <article class="home-card"><span class="tag">Module 08</span><h3>Natural Language Processing</h3><p>Tokens, vocabulary, vector text representation, and cosine similarity with visible intent scoring.</p><div class="home-links"><button data-jump="s9">Chatbot →</button></div></article>
+  <article class="home-card"><span class="tag">Module 09</span><h3>Recent Trends &amp; Applications of AI</h3><p>Real-world applications, Bayes under uncertainty, CSP exam scheduling, campus route planning, and explainable workflows.</p><div class="home-links"><button data-jump="s12">Campus planner →</button><button data-jump="s8">Constraints →</button><button data-jump="s7">Bayes filter →</button></div></article>
+</div>
+
+<h3>Ten Practical Laboratory Themes</h3>
+<table>
+  <tr><th>#</th><th>Theme / Activity</th><th>Module</th><th>Mindforge Tab</th></tr>
+  <tr><td>1</td><td><b>Python readiness</b> — Variables, control flow, functions, collections</td><td>1</td><td>Course foundation</td></tr>
+  <tr><td>2</td><td><b>Knowledge &amp; representation</b> — Facts, rules, states, relationships</td><td>2</td><td><button data-jump="s3">Expert system</button></td></tr>
+  <tr><td>3</td><td><b>Uninformed search</b> — Trace BFS, DFS, UCS on graphs</td><td>3</td><td><button data-jump="s1">Search visualizer</button></td></tr>
+  <tr><td>4</td><td><b>Informed &amp; heuristic search</b> — Compare greedy and A*</td><td>4</td><td><button data-jump="s12">Campus route planner</button></td></tr>
+  <tr><td>5</td><td><b>Local search</b> — Optimize a candidate solution (TSP / 3D surface)</td><td>4</td><td><button data-jump="s2">Optimization lab</button></td></tr>
+  <tr><td>6</td><td><b>Game playing</b> — Implement minimax</td><td>5</td><td><button data-jump="s4">Game-playing studio</button></td></tr>
+  <tr><td>7</td><td><b>Alpha-beta pruning</b> — Compare explored node counts</td><td>5</td><td><button data-jump="s4">Game-playing studio</button></td></tr>
+  <tr><td>8</td><td><b>Classical AI case study</b> — Symbolic / pattern-matching system</td><td>6</td><td><button data-jump="s9">Chatbot</button></td></tr>
+  <tr><td>9</td><td><b>Learning &amp; ANN</b> — Fit neurons on training examples</td><td>7</td><td><button data-jump="s5">Neural network</button></td></tr>
+  <tr><td>10</td><td><b>NLP &amp; recent AI</b> — Text similarity, Bayes, CSP &amp; decision support</td><td>8–9</td><td><button data-jump="s8">Constraints</button></td></tr>
+</table>
+
+<details><summary>Reference materials &amp; mini-project</summary>
+<p><b>Mini-project:</b> Formulate a real problem, specify data and state/knowledge representation, implement an AI algorithm in Python, compare at least two scenarios, document limitations, and present a working artifact.</p>
+<ul>
+  <li>Russell &amp; Norvig, <i>Artificial Intelligence: A Modern Approach</i> (3rd ed.)</li>
+  <li>Norvig, <i>Paradigms of Artificial Intelligence Programming</i></li>
+  <li>Luger &amp; Stubblefield, <i>AI Algorithms, Data Structures, and Idioms in Prolog, Lisp, and Java</i></li>
+  <li>Severance, <i>Python for Everybody</i></li>
+  <li>Miller, Ranum &amp; Anderson, <i>Python Programming in Context</i></li>
+  <li>Joshi, <i>Artificial Intelligence with Python</i></li>
+</ul>
+</details>
+</section>
+
+<section id="s1">
 <h2>Search visualizer</h2>
 <p>Paint walls and mud on the grid, then watch each algorithm find a path from the start to the goal. Entering mud costs 5, every other step costs 1.</p>
 <div class="bar">
@@ -103,8 +169,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="bar"><button class="go" id="cmp">Compare all on this grid</button><button class="go" id="bench">Benchmark 50 random grids</button></div>
 <div id="cmpOut"></div>
 <details><summary>How it works</summary>
-<p>All five algorithms share one loop: take a node from the frontier, mark it explored, add its unexplored neighbours. They differ only in which node they take next. BFS takes the oldest (queue), DFS the newest (stack), uniform-cost the lowest path cost g(n), greedy the lowest heuristic h(n), and A* the lowest f(n) = g(n) + h(n).</p>
-<p>The heuristic is Manhattan distance, h(n) = |r − r<sub>goal</sub>| + |c − c<sub>goal</sub>|. It never overestimates the true cost because every step costs at least 1, so A* returns an optimal path. BFS ignores mud, so on muddy grids its path is shorter in steps but often costlier. Greedy and DFS are fast but give no optimality guarantee, which the benchmark shows.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>One Shared Loop</b>Pop a node from the frontier, mark it explored, and push its valid neighbours. The five algorithms differ <i>only</i> in how they pick the next frontier node.</div>
+  <div class="hiw-box"><b>Selection Rules</b><b>BFS:</b> oldest (FIFO queue). <b>DFS:</b> newest (LIFO stack). <b>UCS:</b> lowest g(n). <b>Greedy:</b> lowest h(n). <b>A*:</b> lowest f(n) = g(n) + h(n).</div>
+  <div class="hiw-box"><b>Why Manhattan h(n) Is Admissible</b>h(n) = |r − r<sub>goal</sub>| + |c − c<sub>goal</sub>|. Every move costs at least 1 (mud costs 5), so h(n) never overestimates the true remaining cost.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> BFS minimizes <i>steps</i>, not <i>cost</i>—so on muddy grids UCS and A* beat BFS on total cost. If h(n) = 0, A* reduces directly to Uniform-Cost Search.</div></details>
 </section>
 
 <section id="s12">
@@ -131,8 +201,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <pre id="kwhy">Press Find route to inspect g(n), h(n), and f(n) at each expansion.</pre>
 <div id="kout"></div>
 <details><summary>How it works</summary>
-<p>The campus is a weighted graph: landmarks are nodes and roads are edges. A road's length is its straight-line map distance times a winding factor of at least 1, so the straight-line distance between two landmarks never exceeds the real road distance. That makes the straight-line distance an <b>admissible heuristic</b> for A*, which therefore returns the shortest route. Toggle <b>Show h(n) line</b> to see that straight-line lower bound directly on the map.</p>
-<p><b>To correct the map:</b> edit the KN (landmarks and positions) and KR (roads and winding factors) lists in the source code.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Weighted Graph Model</b>Landmarks are nodes (KN), roads are undirected weighted edges (KR). Clicking a road toggles <code>off</code>, simulating a real-time closure.</div>
+  <div class="hiw-box"><b>Admissible Heuristic h(n)</b>Each road length is straight-line distance × winding factor (≥ 1.0). Therefore Euclidean distance never exceeds the true road cost.</div>
+  <div class="hiw-box"><b>A* vs Greedy vs BFS</b>A* balances cost-so-far g(n) with estimate h(n). Greedy chases h(n) only and can detour badly; BFS counts hops and ignores metres.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Toggle <b>Show h(n) line</b> to visually prove the straight-line lower bound on the map. Travel time uses 80 m/min (walk) or 240 m/min (cycle).</div></details>
 </section>
 
 <section id="s2">
@@ -146,7 +220,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="row"><canvas id="tsp" width="480" height="320" aria-label="Tour map"></canvas><canvas id="fit" width="360" height="320" aria-label="Tour length over time"></canvas></div>
 <div class="stats"><div>Current length<br><b id="o1">–</b></div><div>Best length<br><b id="o2">–</b></div><div>Temperature<br><b id="o3">–</b></div></div>
 <details><summary>How it works</summary>
-<p>A tour is a permutation of the cities. A move reverses a segment of the tour (2-opt). With change in length Δ = new − old, a better tour (Δ &lt; 0) is always accepted. A worse tour is accepted with probability e<sup>−Δ/T</sup>. The temperature T falls by a factor of 0.9998 each step, so early on the search wanders and later it behaves like hill climbing. Hill climbing is the case T = 0. In the chart, the blue line is the current tour and the coral line is the best tour found.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>State &amp; 2-Opt Move</b>A state is a permutation of cities (or the 12 BZU landmarks). Each candidate move reverses one sub-segment of the tour (2-opt swap).</div>
+  <div class="hiw-box"><b>Acceptance Rule</b>Compute Δ = new − old. Always accept improvements (Δ &lt; 0). Accept worse tours (Δ ≥ 0) with probability <b>P = e<sup>−Δ/T</sup></b>.</div>
+  <div class="hiw-box"><b>Cooling Schedule</b>Temperature drops geometrically: T ← 0.9998 × T each step. Early: broad exploration. Late: settles like hill climbing.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Hill climbing is the special case <b>T = 0</b>—it never accepts uphill moves, so it gets trapped in local optima. Simulated annealing escapes them.</div></details>
 </section>
 
 <section id="s3">
@@ -157,7 +236,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <h3>Rule firing trace</h3><pre id="trace">Tick some facts and press Infer.</pre>
 <h3>Recommendations and why</h3><pre id="why"></pre>
 <details><summary>How it works</summary>
-<p>The knowledge base is a set of rules A ∧ B ⇒ C and a working memory of known facts. Forward chaining repeats: find a rule whose conditions are all in memory and whose conclusion is new, fire it, add the conclusion. It stops at a fixpoint. Each derived fact records the rule that produced it, so "why" is answered by walking back through those records until it reaches facts you gave. This is the same backward trace a classic expert system uses to justify its advice.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Knowledge Base vs Inference</b>Rules (<code>RULES</code>) hold domain knowledge in the form <i>A ∧ B ⇒ C</i>, completely separated from the forward-chaining loop.</div>
+  <div class="hiw-box"><b>Forward Chaining (Data-Driven)</b>Repeatedly scan rules; whenever all premises are in working memory and the conclusion is new, fire the rule and add the conclusion until fixpoint.</div>
+  <div class="hiw-box"><b>Explanation Facility (Why-Tree)</b>Each derived fact stores the rule that produced it. Walking those pointers backward explains <i>why</i> each recommendation was made.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Separating knowledge from code lets you update domain advice by editing rules without rewriting the inference engine.</div></details>
 </section>
 
 <section id="s4">
@@ -169,7 +253,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <table><tr><th>Search</th><th>Positions visited</th></tr><tr><td>Minimax</td><td id="g1">–</td></tr><tr><td>Minimax + alpha-beta</td><td id="g2">–</td></tr><tr><td>Saved by pruning</td><td id="g3">–</td></tr></table></div>
 </div>
 <details><summary>How it works</summary>
-<p>Minimax assumes both players play perfectly. A finished game scores +(10 − depth) if O wins, −(10 − depth) if X wins and 0 for a draw, so faster wins score higher. O picks the child with the maximum score and X the minimum. Alpha-beta keeps two bounds: α, the best score O is already guaranteed, and β, the best X is guaranteed. When β ≤ α the remaining siblings cannot change the result, so they are skipped. The chosen move is the same, but far fewer positions are visited.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Zero-Sum Utility</b>Terminal states score <b>+(10 − depth)</b> for O (AI) winning, <b>−(10 − depth)</b> for X winning, and <b>0</b> for a draw—preferring faster wins.</div>
+  <div class="hiw-box"><b>Minimax Assumption</b>MAX (O) chooses the highest child score; MIN (X) chooses the lowest, assuming optimal play from the opponent.</div>
+  <div class="hiw-box"><b>Alpha-Beta Pruning</b>α tracks O's best guaranteed lower bound; β tracks X's upper bound. Whenever <b>β ≤ α</b>, the remaining siblings are pruned.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Alpha-beta pruning <b>never changes the chosen move</b> or exact minimax value—it only cuts branches that cannot affect the outcome.</div></details>
 </section>
 
 <section id="s5">
@@ -184,7 +273,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="nnc"><canvas id="nn" width="300" height="300" aria-label="Decision boundary"></canvas><canvas id="nl" width="340" height="300" aria-label="Loss curve"></canvas></div>
 <div class="stats"><div>Epoch<br><b id="n1">0</b></div><div>Loss<br><b id="n2">–</b></div><div>Accuracy<br><b id="n3">–</b></div></div>
 <details><summary>How it works</summary>
-<p>Forward pass: each hidden neuron computes h<sub>i</sub> = tanh(w<sub>i1</sub>x + w<sub>i2</sub>y + b<sub>i</sub>), and the output is o = σ(Σ v<sub>i</sub>h<sub>i</sub> + c), where σ(z) = 1/(1 + e<sup>−z</sup>). Loss is binary cross-entropy, L = −[t·ln o + (1 − t)·ln(1 − o)]. Backpropagation applies the chain rule: the output error is δ = o − t, and each hidden error is δ·v<sub>i</sub>·(1 − h<sub>i</sub><sup>2</sup>). Weights move against the gradient by the learning rate. Try XOR with 1 hidden neuron: it cannot be separated by one line, so it fails. With 4 neurons it succeeds.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Forward Pass</b>Hidden layer: <b>h<sub>i</sub> = tanh(w<sub>i1</sub>x + w<sub>i2</sub>y + b<sub>i</sub>)</b>. Output: <b>o = σ(Σ v<sub>i</sub>h<sub>i</sub> + c)</b>, turning logits into probability (0, 1).</div>
+  <div class="hiw-box"><b>Cross-Entropy Loss</b><b>L = −[t·ln o + (1 − t)·ln(1 − o)]</b>. Penalizes confident wrong predictions far more steeply than uncertain ones.</div>
+  <div class="hiw-box"><b>Backpropagation (Chain Rule)</b>Output error δ = o − t. Hidden error δ<sub>i</sub> = δ·v<sub>i</sub>·(1 − h<sub>i</sub>²). Every weight shifts opposite its gradient by step size η.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> XOR is not linearly separable. Try <b>1 hidden neuron</b> on XOR to watch it fail, then switch to <b>4 neurons</b> to watch the boundary bend and solve it.</div></details>
 </section>
 
 <section id="s10">
@@ -199,7 +293,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="stats"><div>x<br><b id="l1">–</b></div><div>z<br><b id="l2">–</b></div><div>Height (loss)<br><b id="l3">–</b></div><div>Steps<br><b id="l4">0</b></div><div>Lowest on map<br><b id="l5">–</b></div></div>
 <p id="lmsg"><b>Click the surface, then press Roll.</b></p>
 <details><summary>How it works</summary>
-<p>The height is f(x, z) = 0.12(x² + z²) + 0.7·sin(1.6x)·cos(1.6z): a bowl with ripples, so it has several dips. Gradient descent updates x ← x − η·∂f/∂x and z ← z − η·∂f/∂z, with the gradient estimated numerically as [f(x + ε) − f(x − ε)] / 2ε. It stops when the gradient is nearly zero, which can be a local minimum. Annealing noise adds a random kick that shrinks as the temperature falls, which lets the ball escape shallow dips. This is the same idea as simulated annealing and as training a neural network's loss.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Loss Surface</b>f(x, z) = 0.12(x² + z²) + 0.7·sin(1.6x)·cos(1.6z)—a quadratic bowl with sinusoidal ripples creating multiple local minima.</div>
+  <div class="hiw-box"><b>Numerical Gradient</b>Central difference: ∂f/∂x ≈ [f(x + ε) − f(x − ε)] / 2ε. Descent updates (x, z) ← (x, z) − η∇f.</div>
+  <div class="hiw-box"><b>Annealing Noise</b>Adds a decaying random kick proportional to temperature T, helping the ball hop out of shallow local dips toward the global minimum.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Gradient descent guarantees reaching a <i>stationary point</i> (∇f ≈ 0), not necessarily the global minimum on nonconvex landscapes.</div></details>
 </section>
 
 <section id="s11">
@@ -214,13 +313,18 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="row"><canvas id="net3" class="td3" width="520" height="340" aria-label="3D network"></canvas><canvas id="srf3" class="td3" width="520" height="340" aria-label="3D output surface"></canvas></div>
 <div class="stats"><div>Epoch<br><b id="e3">0</b></div><div>Loss<br><b id="lo3">–</b></div><div>Accuracy<br><b id="ac3">–</b></div><div>Output at probe<br><b id="pr3">–</b></div></div>
 <details><summary>How it works</summary>
-<p>Each layer computes a = tanh(Wa<sub>prev</sub> + b), and the output layer uses the sigmoid σ(z). The loss is cross-entropy, and backpropagation sends the error δ = o − t backwards: for a hidden layer, δ<sub>i</sub> = (Σ<sub>j</sub> δ<sub>j</sub>w<sub>ji</sub>)(1 − a<sub>i</sub><sup>2</sup>). Each weight then moves by −η·δ·a<sub>prev</sub>. The surface height on the right is the network's output probability at every point of the plane, so the model's decision boundary is where the surface crosses the middle height. Move the probe sliders to see how one input flows through the nodes on the left and lands as a point on the surface.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Deep 2–6–6–1 Architecture</b>Two hidden layers of 6 tanh neurons feed a single sigmoid output, allowing smooth nonlinear warping of the 2D input space.</div>
+  <div class="hiw-box"><b>Backprop Through Layers</b>δ<sub>i</sub> = (Σ<sub>j</sub> δ<sub>j</sub>w<sub>ji</sub>)(1 − a<sub>i</sub>²) propagates error backward from output to both hidden layers simultaneously.</div>
+  <div class="hiw-box"><b>Live Probe &amp; Surface</b>Surface height equals predicted P(class 1). The decision boundary is the level curve at height 0.5.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Weight colour encodes sign and magnitude (coral = positive, blue = negative). Drag the probe sliders to trace a single input live through the graph.</div></details>
 </section>
 
 <section id="s6">
 <h2>Rubric map and viva guide</h2>
 <table><tr><th>Criterion</th><th>Where it appears</th></tr>
-<tr><td>Course content, concepts</td><td>Five techniques with "How it works" notes</td></tr>
+<tr><td>Course content, concepts</td><td>All 9 CS 205 modules mapped from the Home tab with structured "How it works" notes</td></tr>
 <tr><td>Mathematical and logical foundations</td><td>f = g + h, e<sup>−Δ/T</sup>, α/β bounds, cross-entropy, chain rule</td></tr>
 <tr><td>Knowledge representation and reasoning</td><td>Expert system: rules, working memory, forward chaining, why-trees</td></tr>
 <tr><td>Search and optimization</td><td>Five search algorithms, simulated annealing, hill climbing</td></tr>
@@ -260,7 +364,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="bar"><label>P(spam) <input type="range" id="bp" min="1" max="99" value="30"></label><label>P(word | spam) <input type="range" id="bs" min="1" max="99" value="80"></label><label>P(word | not spam) <input type="range" id="bh" min="1" max="99" value="10"></label></div>
 <div id="bOut"></div>
 <details><summary>How it works</summary>
-<p>Entailment: KB ⊨ α when every truth assignment that makes all KB sentences true also makes α true. Implication is evaluated as A → B ≡ ¬A ∨ B. Bayes: P(spam | word) = P(word | spam)·P(spam) / [P(word | spam)·P(spam) + P(word | ham)·P(ham)]. The denominator is the total probability of seeing the word.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Model Checking (KB ⊨ α)</b>Enumerates all 2<sup>n</sup> truth assignments. Entailment holds iff <i>every</i> row where the entire KB is true (highlighted) also makes the query α true.</div>
+  <div class="hiw-box"><b>Implication Law</b>A → B evaluates identically to ¬A ∨ B. Biconditional A ↔ B evaluates to true when both sides match.</div>
+  <div class="hiw-box"><b>Bayes' Rule</b>P(spam | word) = P(word | spam)·P(spam) / P(word), where P(word) = P(w|s)P(s) + P(w|¬s)P(¬s).</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> An <i>unsatisfiable</i> (contradictory) KB has 0 models and vacuously entails anything. In Bayes, a low prior (base rate) can make even a strong cue misleading.</div></details>
 </section>
 
 <section id="s8">
@@ -274,7 +383,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 </div>
 <div class="row"><canvas id="cm" width="380" height="350" aria-label="Constraint graph"></canvas><div style="flex:1;min-width:240px"><div id="cOut"></div><pre id="cTr"></pre></div></div>
 <details><summary>How it works</summary>
-<p>A CSP has variables (regions or courses), domains (colours or exam slots) and constraints (neighbours or clashing courses must differ). Backtracking assigns one variable at a time and undoes the last choice when it hits a dead end. Forward checking also removes the chosen value from neighbours' domains, and backtracks at once if any domain becomes empty. In the BZU exam mode, <b>AI, MATH, and DSA</b> form a 3-course clash triangle, so 2 slots are impossible—just like WA, NT, and SA on the Australia map.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>CSP Components</b>Variables (regions or courses), finite Domains (colours or exam slots), and binary Constraints (adjacent nodes must differ).</div>
+  <div class="hiw-box"><b>Plain Backtracking</b>Assigns one variable at a time, checks conflicts against already-assigned neighbours, and undoes choices at dead ends.</div>
+  <div class="hiw-box"><b>Forward Checking</b>Immediately deletes the assigned value from unassigned neighbours' domains; if any domain empties, it backtracks at once.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Both Australia (WA–NT–SA) and the BZU timetable (AI–MATH–DSA) contain a 3-clique (triangle), proving 2 colours/slots are mathematically impossible.</div></details>
 </section>
 
 <section id="s9">
@@ -284,7 +398,12 @@ footer{text-align:center;font-size:.85rem;padding-bottom:2rem}
 <div class="bar"><input type="text" id="cin" placeholder="Type a question" aria-label="Your question"><button class="go" id="csend">Send</button></div>
 <h3>Reasoning trace</h3><div id="cbT">Send a message to see the intent scores.</div>
 <details><summary>How it works</summary>
-<p>Your message and each topic's keyword list become word sets A and B. The score is the cosine similarity of their binary vectors, |A ∩ B| / √(|A|·|B|). The highest-scoring topic is used if it reaches 0.15. Otherwise the bot says it does not know. This is intent classification in its simplest form.</p></details>
+<div class="hiw-grid">
+  <div class="hiw-box"><b>Bag-of-Words Tokenization</b>Lowercases input and extracts alphabetic tokens into set A; each intent's keywords form set B.</div>
+  <div class="hiw-box"><b>Cosine Similarity Score</b>score(A, B) = |A ∩ B| / √(|A| · |B|), measuring angular overlap between binary word vectors independent of length.</div>
+  <div class="hiw-box"><b>Confidence Threshold</b>The top-scoring intent replies only if score ≥ 0.15; otherwise the bot abstains rather than hallucinating an answer.</div>
+</div>
+<div class="hiw-viva"><b>Viva takeaway:</b> Single-word greetings like <i>"hi"</i> and <i>"salam"</i> score ~0.27 against the Greeting intent, cleanly beating 0.15. Limitation: lexical overlap cannot capture synonyms.</div></details>
 </section>
 
 </main>
@@ -322,6 +441,13 @@ const $=id=>document.getElementById(id);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+
+
+document.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>{
+  const target=btn.dataset.jump;
+  const tab=document.querySelector(`nav button[data-t="${target}"]`);
+  if(tab){tab.click();window.scrollTo({top:0,behavior:'smooth'})}
 });
 
 /* ---------- 1. Search ---------- */
