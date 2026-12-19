@@ -226,22 +226,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .hero-pill-wrap {
   display: inline-flex; align-items: center; justify-content: center;
-  background: #FFFFFF; color: var(--navy-primary);
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #A8C5F2 0%, #B8D4F8 100%);
+  color: var(--navy-primary);
   border-radius: 14px; padding: 2px 22px 6px; margin-left: 8px;
   vertical-align: baseline; overflow: hidden; position: relative;
-  height: 1.12em; min-width: 245px;
-  box-shadow: 0 12px 32px rgba(7, 11, 36, 0.35);
+  height: 1.12em; width: 245px; /* JS sets this to hug the active word */
+  box-shadow: 0 12px 32px rgba(7, 11, 36, 0.25);
 }
+/* Hard cut, like the reference: word + pill width change in the same frame */
 .hero-cycle-word {
-  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  position: absolute; left: 50%; top: 0; bottom: 0; right: auto;
+  width: max-content; white-space: nowrap;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-serif); font-style: italic; font-weight: 800;
   font-size: 0.88em; letter-spacing: -0.01em; color: var(--navy-primary);
-  opacity: 0; transform: translateY(100%);
-  transition: transform 0.55s var(--ease), opacity 0.45s var(--ease);
+  opacity: 0; visibility: hidden; transform: translateX(-50%);
 }
-.hero-cycle-word.active { opacity: 1; transform: translateY(0); }
-.hero-cycle-word.exit { opacity: 0; transform: translateY(-100%); }
+.hero-cycle-word.active { opacity: 1; visibility: visible; }
 .hero-sub {
   font-size: clamp(0.98rem, 1.5vw, 1.12rem); color: rgba(235, 241, 255, 0.88);
   max-width: 600px; margin: 0 auto 32px; line-height: 1.65;
@@ -257,17 +259,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .hero-dome-curve svg { display: block; width: 100%; height: 86px; }
 .dome-apex-pill {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 8px;
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: inherit;
   padding: 6px 16px 6px 7px; border-radius: 999px;
   background: rgba(18, 25, 68, 0.92); border: 1px solid rgba(255,255,255,0.22);
   color: #FFFFFF; font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(12px);
-  box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45); will-change: transform, opacity;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
+.dome-apex-pill:hover, .dome-apex-pill:focus-visible {
+  background: rgba(30, 44, 120, 0.96); border-color: rgba(184, 210, 248, 0.7);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 0 4px rgba(120, 150, 255, 0.18), 0 0 26px rgba(120, 150, 255, 0.35);
+}
+.dome-apex-pill:focus-visible { outline: 2px solid #B8D4F8; outline-offset: 3px; }
+.dome-apex-pill:active { filter: brightness(1.15); }
 .dome-apex-pill .ico {
   width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; color: var(--navy-primary);
-  display: grid; place-items: center;
+  display: grid; place-items: center; transition: transform 0.3s var(--ease);
 }
+.dome-apex-pill:hover .ico { transform: scale(1.12) rotate(-8deg); }
 .hero-service-bar {
   background: #0B1033; padding: 18px 0 38px;
 }
@@ -716,9 +726,137 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
   .prefooter-card { padding: 26px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *:not(.fx):not(.fx *), *:not(.fx):not(.fx *)::before, *:not(.fx):not(.fx *)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* =====================================================================
+   MOTION PASS — animations modelled on the reference recording
+===================================================================== */
+/* highlighted words sweep in when their block is revealed */
+.highlight-pale {
+  display: inline-block; background: #B8D2F8; color: var(--navy-primary);
+  padding: 0 12px 4px; border-radius: 10px; margin-top: 4px;
+}
+.fx-on :is(.highlight-royal, .highlight-white, .highlight-pale) {
+  clip-path: inset(0 0 0 0 round 10px); transition: clip-path 0.9s var(--ease) 0.3s;
+}
+.fx-on .reveal:not(.visible) :is(.highlight-royal, .highlight-white, .highlight-pale) { clip-path: inset(0 100% 0 0 round 10px); }
+
+/* ABOUT: interactive rows with progress line */
+.about-row { position: relative; cursor: pointer; padding: 18px 14px; transition: background 0.4s var(--ease); }
+.about-row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--royal-blue), #7C99FF);
+  transform: scaleX(0); transform-origin: left center;
+}
+.about-row.active { background: linear-gradient(180deg, #F2F6FF 0%, #E7EEFD 100%); }
+.about-row.active::after { animation: rowProg 3.4s linear forwards; }
+.about-rows.hold .about-row.active::after { animation-play-state: paused; }
+@keyframes rowProg { to { transform: scaleX(1); } }
+.ar-icon { transition: background 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease); }
+.about-row.active .ar-icon { background: var(--navy-primary); color: #FFFFFF; box-shadow: 0 0 0 6px rgba(30, 58, 240, 0.12); transform: scale(1.06); }
+.about-row strong { transition: transform 0.35s var(--ease); }
+.about-row.active strong { transform: translateX(3px); }
+
+/* CTA CARD: page fades white -> navy behind it, drifting waves, floating ring */
+.mid-cta-wrap { background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 16%, #E4ECFF 40%, #6E7BD6 70%, #080D2B 100%); padding: 16px 0 130px; }
+.mid-cta-card { will-change: scale; }
+.mid-cta-card > *:not(.cta-waves):not(.cta-ring) { position: relative; z-index: 2; }
+.cta-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; overflow: hidden; pointer-events: none; z-index: 1; }
+.cta-waves .w { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; }
+.cta-waves .w1 { fill: rgba(96, 116, 255, 0.30); animation: waveSlide 22s linear infinite; }
+.cta-waves .w2 { fill: rgba(150, 170, 255, 0.22); height: 86%; animation: waveSlide 30s linear infinite reverse; }
+.cta-waves .w3 { fill: rgba(12, 16, 70, 0.55); height: 66%; animation: waveSlide 38s linear infinite; }
+@keyframes waveSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cta-ring {
+  position: absolute; width: 320px; height: 320px; left: 26%; top: 4%; border-radius: 50%; z-index: 1;
+  border: 1px solid rgba(190, 210, 255, 0.30); pointer-events: none;
+  box-shadow: 0 0 80px rgba(110, 140, 255, 0.25), inset 0 0 60px rgba(110, 140, 255, 0.18);
+  animation: ringFloat 10s ease-in-out infinite alternate;
+}
+@keyframes ringFloat { from { transform: translate(-34px, 0) scale(0.94); } to { transform: translate(34px, 16px) scale(1.07); } }
+
+/* SERVICES / SHOWCASE */
+#showcase { overflow: hidden; }
+#showcase::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(420px circle at var(--gx, 78%) var(--gy, 45%), rgba(59, 91, 255, 0.20), transparent 70%);
+}
+#showcase > .container { position: relative; z-index: 1; }
+.cat-btn { position: relative; overflow: hidden; }
+.cat-btn.active { transform: translateX(8px); }
+.cat-btn::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--royal-bright), #93B4FF);
+  transform: scaleX(0); transform-origin: left center;
+}
+.cat-btn.active::after { animation: catProg 3.5s linear forwards; }
+@keyframes catProg { to { transform: scaleX(1); } }
+.sr-head { animation: fadeSlide 0.45s var(--ease) both; }
+.sr-grid .sub-tile { animation: tileIn 0.55s var(--ease) both; }
+.sr-grid .sub-tile:nth-child(1) { animation-delay: 0.06s; }
+.sr-grid .sub-tile:nth-child(2) { animation-delay: 0.12s; }
+.sr-grid .sub-tile:nth-child(3) { animation-delay: 0.18s; }
+.sr-grid .sub-tile:nth-child(4) { animation-delay: 0.24s; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+.sub-tile { position: relative; overflow: hidden; }
+.sub-tile > * { position: relative; z-index: 1; }
+.sub-tile::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(147, 180, 255, 0.24), transparent 62%);
+}
+.sub-tile:hover::before { opacity: 1; }
+.sub-tile .st-ico { transition: background 0.25s, color 0.25s, transform 0.3s var(--ease); }
+.sub-tile:hover .st-ico { background: #B8D4F8; color: var(--navy-primary); transform: translateX(4px); }
+
+/* WHY: scroll-linked list + art that slides in */
+.why-anchor { position: relative; transition: color 0.25s, padding-left 0.3s var(--ease); }
+.why-anchor::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--royal-blue);
+  transform: scaleY(0); transform-origin: top; transition: transform 0.4s var(--ease);
+}
+.why-anchor.active { color: var(--text-dark); font-weight: 700; padding-left: 16px; }
+.why-anchor.active::before { transform: scaleY(1); }
+.fx-on .stack-card .sc-art { clip-path: inset(0 0 0 100%); transition: clip-path 1s var(--ease) 0.15s; }
+.fx-on .stack-card .sc-art svg { transform: scale(1.25) rotate(-6deg); transition: transform 1.2s var(--ease) 0.2s; }
+.fx-on .stack-card.in-view .sc-art { clip-path: inset(0 0 0 0); }
+.fx-on .stack-card.in-view .sc-art svg { transform: none; }
+.fx-on .stack-card .sc-body > div > *, .fx-on .stack-card .sc-checks span { opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.fx-on .stack-card.in-view .sc-body > div > *, .fx-on .stack-card.in-view .sc-checks span { opacity: 1; transform: none; }
+.fx-on .stack-card.in-view .sc-body > div > *:nth-child(2) { transition-delay: 0.08s; }
+.fx-on .stack-card.in-view .sc-body > div > *:nth-child(3) { transition-delay: 0.16s; }
+.fx-on .stack-card.in-view .sc-checks span:nth-child(1) { transition-delay: 0.22s; }
+.fx-on .stack-card.in-view .sc-checks span:nth-child(2) { transition-delay: 0.28s; }
+.fx-on .stack-card.in-view .sc-checks span:nth-child(3) { transition-delay: 0.34s; }
+.fx-on .stack-card.in-view .sc-checks span:nth-child(4) { transition-delay: 0.40s; }
+
+/* ---------- SEARCH PALETTE (opened by the Search pill, "/" or Ctrl/Cmd+K) ---------- */
+.mfs { position: fixed; inset: 0; z-index: 1600; display: grid; place-items: start center; padding: 12vh 16px 16px; visibility: hidden; opacity: 0; transition: opacity 0.25s var(--ease), visibility 0s linear 0.25s; }
+.mfs.open { visibility: visible; opacity: 1; transition-delay: 0s; }
+.mfs-backdrop { position: absolute; inset: 0; background: rgba(4, 7, 26, 0.72); backdrop-filter: blur(6px); }
+.mfs-panel {
+  position: relative; width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column;
+  background: rgba(11, 17, 56, 0.97); border: 1px solid var(--border-dark); border-radius: 20px; color: #fff;
+  box-shadow: 0 40px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  transform: translateY(14px) scale(0.98); transition: transform 0.35s var(--ease); overflow: hidden;
+}
+.mfs.open .mfs-panel { transform: none; }
+.mfs-input { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border-dark); color: #93B4FF; }
+.mfs-input input { flex: 1; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; font-size: 1.02rem; min-width: 0; }
+.mfs-input input::placeholder { color: var(--text-light-muted); }
+.mfs-input kbd, .mfs-foot kbd { font: inherit; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid var(--border-dark); color: var(--text-light-muted); }
+.mfs-list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
+.mfs-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; }
+.mfs-item .mi-ico { width: 32px; height: 32px; border-radius: 9px; background: rgba(147,180,255,0.14); color: #93B4FF; display: grid; place-items: center; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; }
+.mfs-item .mi-t { flex: 1; min-width: 0; }
+.mfs-item .mi-t strong { display: block; font-size: 0.92rem; }
+.mfs-item .mi-t span { display: block; font-size: 0.76rem; color: var(--text-light-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mfs-item .mi-tag { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-light-muted); }
+.mfs-item.sel { background: rgba(59, 91, 255, 0.2); border-color: rgba(124,153,255,0.45); }
+.mfs-item.sel .mi-ico { background: #B8D4F8; color: var(--navy-primary); }
+.mfs-empty { padding: 28px 12px; text-align: center; color: var(--text-light-muted); font-size: 0.88rem; }
+.mfs-foot { display: flex; gap: 14px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--border-dark); font-size: 0.72rem; color: var(--text-light-muted); }
 </style>
 </head>
 <body>
@@ -853,12 +991,12 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 
   <!-- Signature Curved Dome Base + 4-Column Service Switcher -->
   <div class="hero-dome-wrap">
-    <div class="dome-apex-pill" id="dome-apex-pill">
+    <button type="button" class="dome-apex-pill" id="dome-apex-pill" aria-haspopup="dialog" aria-controls="mf-search" aria-label="Search labs">
       <span class="ico">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </span>
       <span id="dome-apex-label">Search</span>
-    </div>
+    </button>
     <div class="hero-dome-curve">
       <svg viewBox="0 0 1440 86" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,86 Q720,-42 1440,86 L1440,86 L0,86 Z" fill="#0B1033"/>
@@ -911,7 +1049,7 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 <!-- =====================================================================
      4. ABOUT SPLIT SECTION (PURE WHITE BG)
 ===================================================================== -->
-<section id="about" class="about-section">
+<section id="about" class="about-section fx">
   <div class="container about-grid">
     <div class="about-left reveal">
       <span class="eyebrow">About Mindforge v6</span>
@@ -949,9 +1087,15 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 <!-- =====================================================================
      5. MID-PAGE FEATURED ROYAL-INDIGO GLOW CTA CARD
 ===================================================================== -->
-<section class="mid-cta-wrap">
+<section class="mid-cta-wrap fx">
   <div class="container">
     <div class="mid-cta-card reveal">
+      <div class="cta-ring" aria-hidden="true"></div>
+      <div class="cta-waves" aria-hidden="true">
+        <svg class="w w1" viewBox="0 0 2880 220" preserveAspectRatio="none"><path d="M0 110 C240 30 480 190 720 110 S1200 30 1440 110 S1920 190 2160 110 S2640 30 2880 110 V220 H0Z"/></svg>
+        <svg class="w w2" viewBox="0 0 2880 220" preserveAspectRatio="none"><path d="M0 120 C300 190 420 40 720 120 S1140 190 1440 120 S1860 40 2160 120 S2580 190 2880 120 V220 H0Z"/></svg>
+        <svg class="w w3" viewBox="0 0 2880 220" preserveAspectRatio="none"><path d="M0 140 C200 90 520 190 720 140 S1240 90 1440 140 S1960 190 2160 140 S2680 90 2880 140 V220 H0Z"/></svg>
+      </div>
       <span class="eyebrow pill"><span class="dot"></span> Ready when you are</span>
       <h2>Step into Explainable AI, Your CS 205 Journey <span class="highlight-white">begins here.</span></h2>
       <p>Run A* across BZU Multan, prune Minimax game trees, solve exam scheduling clashes, and train a neural network on XOR — live in your browser.</p>
@@ -971,11 +1115,11 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 <!-- =====================================================================
      6. STICKY DARK LABORATORIES SHOWCASE
 ===================================================================== -->
-<section id="showcase">
+<section id="showcase" class="fx">
   <div class="container showcase-grid">
     <div class="showcase-left reveal">
       <span class="eyebrow light">Our Laboratories</span>
-      <h2>Complete CS 205 labs, one unified studio.</h2>
+      <h2>Complete CS 205 labs, <span class="highlight-pale">one unified studio.</span></h2>
       <p class="sub">From uninformed search to neural networks and cosine-similarity NLP, every syllabus module is one click away.</p>
 
       <div class="cat-list" id="cat-list">
@@ -1388,11 +1532,11 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 <!-- =====================================================================
      8. WHY CHOOSE MINDFORGE — STICKY STACKING CARDS (PURE WHITE BG)
 ===================================================================== -->
-<section id="why">
+<section id="why" class="fx">
   <div class="container why-grid">
     <div class="why-left reveal">
       <span class="eyebrow">Why Mindforge v6</span>
-      <h2>Why students &amp; judges trust Mindforge</h2>
+      <h2>Why students &amp; judges <span class="highlight-pale">trust Mindforge</span></h2>
       <p>Every simulation is engineered for clarity, speed, and zero setup — turning complex CS 205 algorithms into intuitive visual experiences.</p>
       <a href="#studio" class="btn btn-navy">Explore All Labs <span class="badge-arrow">→</span></a>
       <div class="why-anchors">
@@ -1552,6 +1696,19 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 <!-- =====================================================================
      11. FLOATING CHATBOT ORB & GLASS DRAWER
 ===================================================================== -->
+<div class="mfs fx" id="mf-search" role="dialog" aria-modal="true" aria-label="Search labs" aria-hidden="true">
+  <div class="mfs-backdrop" data-close></div>
+  <div class="mfs-panel">
+    <div class="mfs-input">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="mfs-q" type="text" placeholder="Search labs, algorithms, sections…" autocomplete="off" spellcheck="false" aria-controls="mfs-list"/>
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="mfs-list" id="mfs-list" role="listbox"></ul>
+    <div class="mfs-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span></div>
+  </div>
+</div>
+
 <div id="chat-drawer" role="dialog" aria-label="Mindforge Assistant">
   <div class="chat-head">
     <div><strong>Mindforge Assistant</strong><span>Cosine Similarity Intent AI</span></div>
@@ -1632,13 +1789,19 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
 
   /* ---------------- HERO CYCLING WORD & PARTICLE CANVAS ---------------- */
   const cWords = Array.from(document.querySelectorAll('.hero-cycle-word'));
+  const pillWrap = document.querySelector('.hero-pill-wrap');
   let cw = 0;
-  if (!reduced) {
+  const fitPill = () => { pillWrap.style.width = (cWords[cw].offsetWidth + 44) + 'px'; }; /* 22px padding each side */
+  fitPill();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPill);
+  window.addEventListener('resize', fitPill);
+  { /* instant cut = no motion, so it runs even with reduced-motion on */
     setInterval(() => {
-      const cur = cWords[cw]; cur.classList.remove('active'); cur.classList.add('exit');
-      setTimeout(() => cur.classList.remove('exit'), 560);
-      cw = (cw + 1) % cWords.length; cWords[cw].classList.add('active');
-    }, 2400);
+      cWords[cw].classList.remove('active');
+      cw = (cw + 1) % cWords.length;
+      cWords[cw].classList.add('active');
+      fitPill();
+    }, 3000);
   }
 
   const hCanvas = document.getElementById('hero-canvas'), hctx = hCanvas.getContext('2d');
@@ -1718,7 +1881,6 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
     const c = categories[idx];
     document.querySelectorAll('.cat-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.hsb-item').forEach((b, i) => b.classList.toggle('active', i === idx));
-    document.getElementById('dome-apex-label').textContent = document.querySelector(`.hsb-item[data-cat="${idx}"]`).dataset.label;
     document.getElementById('showcase-panel').innerHTML = `
       <div class="sr-head">
         <div class="sr-title-grp">
@@ -2153,6 +2315,155 @@ footer ul a:hover, footer ul button:hover { color: #FFFFFF; }
     },220);
   };
   document.getElementById('chat-form').addEventListener('submit',e=>{e.preventDefault();const inp=document.getElementById('chat-input');const v=inp.value.trim();if(!v)return;inp.value='';window.sendChatQuick(v);});
+})();
+</script>
+<script>
+/* MOTION PASS — behaviour for the animations above */
+(function () {
+  const root = document.documentElement; root.classList.add('fx-on');
+  const $ = (q, c = document) => c.querySelector(q), $$ = (q, c = document) => Array.from(c.querySelectorAll(q));
+
+  /* About rows: progress line drives the auto-advance; hover/click takes over */
+  const wrap = $('.about-rows'), rows = $$('.about-row');
+  if (wrap && rows.length) {
+    let cur = 0, hovering = false, seen = false;
+    const sync = () => wrap.classList.toggle('hold', hovering || !seen);
+    const set = i => { cur = i; rows.forEach(r => r.classList.remove('active')); void wrap.offsetWidth; rows[i].classList.add('active'); };
+    rows.forEach((r, i) => {
+      r.addEventListener('mouseenter', () => { hovering = true; sync(); if (cur !== i) set(i); });
+      r.addEventListener('click', () => set(i));
+      r.addEventListener('animationend', e => { if (e.animationName === 'rowProg' && !hovering) set((i + 1) % rows.length); });
+    });
+    wrap.addEventListener('mouseleave', () => { hovering = false; sync(); });
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; sync(); }, { threshold: 0.4 }).observe(wrap);
+    set(0); sync();
+  }
+
+  /* CTA card grows into place as it scrolls in */
+  const card = $('.mid-cta-card');
+  /* Showcase: cursor spotlight on tiles + ambient glow that follows the mouse */
+  const show = $('#showcase'), panel = $('#showcase-panel');
+  if (panel) panel.addEventListener('mousemove', e => {
+    const t = e.target.closest('.sub-tile'); if (!t) return;
+    const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+  let gx = 78, gy = 45, tx = 78, ty = 45, raf = 0;
+  const glow = () => {
+    gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+    show.style.setProperty('--gx', gx + '%'); show.style.setProperty('--gy', gy + '%');
+    raf = (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.05) ? requestAnimationFrame(glow) : 0;
+  };
+  if (show) show.addEventListener('mousemove', e => {
+    const r = show.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 100; ty = (e.clientY - r.top) / r.height * 100;
+    if (!raf) raf = requestAnimationFrame(glow);
+  });
+
+  /* Why: cards animate in once; the left list follows the stack as you scroll */
+  const cards = $$('.stack-card'), anchors = $$('.why-anchor');
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); cio.unobserve(e.target); } }), { threshold: 0.3 });
+  cards.forEach(c => cio.observe(c));
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)));
+      card.style.scale = (0.92 + 0.08 * p).toFixed(4);
+    }
+    if (cards.length && anchors.length) {
+      let a = 0; cards.forEach((c, i) => { if (c.getBoundingClientRect().top < vh * 0.55) a = i; });
+      anchors.forEach((el, i) => el.classList.toggle('active', i === a));
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update); update();
+})();
+</script>
+<script>
+/* Search pill: travels slowly along the dome line + opens the lab search */
+(function () {
+  const $ = (q, c = document) => c.querySelector(q);
+  const pill = $('#dome-apex-pill'), curve = $('.hero-dome-curve'), hero = $('#hero');
+  const box = $('#mf-search'), input = $('#mfs-q'), list = $('#mfs-list');
+  if (!pill || !curve || !box) return;
+
+  /* ---------- orbit along the quadratic curve  M0,86 Q720,-42 1440,86 ---------- */
+  const DUR = 30000;               /* one full left -> right pass, ms (slow) */
+  const T0 = 0.04, T1 = 0.96;      /* stay just inside the screen edges */
+  let elapsed = DUR * 0.45, last = 0, holding = false, onScreen = true, raf = 0;
+  pill.style.left = '0px'; pill.style.top = '0px';
+  const place = () => {
+    const u = (elapsed % DUR) / DUR, t = T0 + (T1 - T0) * u;
+    const W = curve.clientWidth, H = curve.clientHeight || 86, k = H / 86;
+    const y = (86 * (1 - t) * (1 - t) - 84 * t * (1 - t) + 86 * t * t) * k;
+    const dy = (-172 * (1 - t) - 84 * (1 - 2 * t) + 172 * t) * k;
+    const ang = Math.atan2(dy, W);                       /* follow the tangent */
+    const fade = Math.min(1, u / 0.07, (1 - u) / 0.07);  /* fade out at right, back in at left */
+    pill.style.transform = `translate(${(t * W).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${ang.toFixed(4)}rad)`;
+    pill.style.opacity = fade.toFixed(3);
+    pill.style.pointerEvents = fade < 0.5 ? 'none' : '';
+  };
+  const tick = now => {
+    raf = 0; if (!onScreen) return;
+    const dt = last ? Math.min(64, now - last) : 0; last = now;
+    if (!holding) elapsed += dt;
+    place(); raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf && onScreen) { last = 0; raf = requestAnimationFrame(tick); } };
+  const hold = v => () => { holding = v; };
+  pill.addEventListener('mouseenter', hold(true)); pill.addEventListener('mouseleave', hold(false));
+  pill.addEventListener('focus', hold(true));      pill.addEventListener('blur', hold(false));
+  new IntersectionObserver(es => { onScreen = es[0].isIntersecting; go(); }, { threshold: 0 }).observe(hero);
+  addEventListener('resize', place); place(); go();
+
+  /* ---------- search palette ---------- */
+  const kw = { route: 'a* astar ucs bfs dfs path campus bzu multan shortest', frontier: 'queue stack fifo lifo priority frontier',
+    local: 'hill climbing simulated annealing terrain 3d optimisation', expert: 'forward backward chaining rules inference knowledge',
+    logic: 'propositional truth table tautology boolean', ttt: 'minimax alpha beta pruning tic tac toe game adversarial',
+    csp: 'exam timetable constraint scheduling mrv backtracking', nn: 'neural network xor backpropagation mlp loss',
+    nlp: 'cosine similarity tf vectors text', explorer: 'concept complexity time space big o algorithms',
+    debugger: 'chatbot intent classifier debugger' };
+  const items = Array.from(document.querySelectorAll('.lab-tab')).map(b => {
+    const m = b.textContent.trim().match(/^(\d+)\.\s*(.*)$/);
+    return { tag: 'Lab', ico: m ? m[1] : '•', title: m ? m[2] : b.textContent.trim(), sub: kw[b.dataset.tab] || '', run: () => window.jumpToLab(b.dataset.tab), key: (m ? m[2] : '') + ' ' + (kw[b.dataset.tab] || '') };
+  });
+  [['#about', 'About Mindforge', 'what this project is'], ['#showcase', 'Laboratories overview', 'four lab categories'],
+   ['#studio', 'Live Studio', 'all working labs'], ['#why', 'Why Mindforge', 'reasons to trust it'], ['#syllabus', 'CS 205 Syllabus Matrix', 'nine modules covered']]
+   .forEach(([sel, title, sub]) => { if ($(sel)) items.push({ tag: 'Section', ico: '#', title, sub, key: title + ' ' + sub, run: () => $(sel).scrollIntoView({ behavior: 'smooth' }) }); });
+
+  let shown = [], sel = 0, opener = null;
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const render = () => {
+    list.innerHTML = shown.length ? shown.map((it, i) => `<li class="mfs-item${i === sel ? ' sel' : ''}" role="option" data-i="${i}" aria-selected="${i === sel}">
+      <span class="mi-ico">${esc(it.ico)}</span><span class="mi-t"><strong>${esc(it.title)}</strong><span>${esc(it.sub)}</span></span><span class="mi-tag">${it.tag}</span></li>`).join('')
+      : '<li class="mfs-empty">No matches. Try “minimax”, “neural” or “A*”.</li>';
+    const el = list.querySelector('.sel'); if (el) el.scrollIntoView({ block: 'nearest' });
+  };
+  const filter = () => {
+    const q = input.value.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean);
+    shown = !toks.length ? items.slice() : items.filter(it => toks.every(t => (it.title + ' ' + it.key).toLowerCase().includes(t)))
+      .sort((a, b) => (b.title.toLowerCase().includes(q) ? 1 : 0) - (a.title.toLowerCase().includes(q) ? 1 : 0));
+    sel = 0; render();
+  };
+  const open = () => { opener = document.activeElement; input.value = ''; filter(); box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; holding = true; setTimeout(() => input.focus(), 30); };
+  const close = () => { box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; holding = false; if (opener && opener.focus) opener.focus(); };
+  const choose = i => { const it = shown[i]; if (!it) return; close(); setTimeout(it.run, 120); };
+  pill.addEventListener('click', open);
+  box.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) close(); const li = e.target.closest('.mfs-item'); if (li) choose(+li.dataset.i); });
+  list.addEventListener('mousemove', e => { const li = e.target.closest('.mfs-item'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; list.querySelectorAll('.mfs-item').forEach((n, i) => n.classList.toggle('sel', i === sel)); } });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); render(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(sel); }
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && box.classList.contains('open')) { close(); return; }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
+    if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); box.classList.contains('open') ? close() : open(); }
+  });
 })();
 </script>
 </body>
